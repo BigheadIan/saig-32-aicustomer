@@ -28,7 +28,7 @@ for name,item in json.loads((here/'integration.json').read_text()).items():
     data=text.encode()
     if sha256(data).hexdigest()!=item['result']:raise SystemExit('Invalid result: '+name)
     writes[path]=data
-for name in ['admin/public/bagong.html','admin/public/bagong-topics.js','backend/scripts/provisionBagong.mjs','backend/data/bagong32.json','backend/src/services/bagong.js']:
+for name in ['admin/public/bagong.html','admin/public/bagong-ui.js','admin/public/bagong-widget-test.html','backend/scripts/upgradeBagong.mjs','scripts/bagong-topics.py','admin/public/bagong-topics.js','backend/scripts/provisionBagong.mjs','backend/data/bagong32.json','backend/src/services/bagong.js']:
     path=target(name)
     if path.exists(): raise SystemExit('Already exists: '+name)
     writes[path]=expand((here/name).read_text()).encode()

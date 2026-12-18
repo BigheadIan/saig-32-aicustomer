@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#71372d">
+<title>巴公房子 · 中英问答 | Bagong House FAQ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui;color:#2b3934;background:#f5f1ea}header{background:#70372e;color:#fff9f0}
+.wrap{max-width:1190px;margin:auto;padding:28px 40px}.brand{display:flex;justify-content:space-between;align-items:center;gap:16px}
+small{letter-spacing:.12em;font-weight:650;font-size:12px;color:#efd3ac}h1{font:normal 38px/1.35 Georgia,serif;margin:20px 0 12px}h1 span{font-size:.76em}
+header p{margin:4px 0;color:#f3e0d0;font-size:14px}a{color:inherit;text-underline-offset:3px}header a{text-decoration:none;font-size:14px;border:1px solid #ffffff69;border-radius:20px;padding:6px 14px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:none}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c49253;outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}input{padding:10px 16px;background:white;border:1px solid #ded4c8;border-radius:12px;width:min(100%,510px);font-size:16px}
+.filters button{background:#fffdf9;border:1px solid #ded4c8;padding:6px 13px;font-size:13px;border-radius:20px}
+.filters button[aria-pressed=true]{background:#29463e;color:white;border-color:#29463e}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}#count{font-size:14px;color:#725749;font-variant-numeric:tabular-nums}
+#list{padding-bottom:100px}article{background:white;border-radius:16px;margin:16px 0;box-shadow:0 2px 6px #35281a08;border:1px solid #e5ddd0;overflow:hidden}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid #ede7dc;background:#fffdf7;color:#655749;font-size:13px}
+.meta b{color:#704338;font-weight:600}.meta span{color:#854127}.meta span.public{color:#285b4c}
+.pair{display:grid;grid-template-columns:1fr 1fr}.qa{padding:19px 23px 23px;min-width:0}.qa+.qa{border-left:1px solid #eee6dc}.qa h2{font-size:17px;line-height:1.5;margin:0}
+.qa button{padding:0;text-align:left;background:none;color:#733729;font-weight:650;display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:12px}
+.qa button:after{content:'↗';font-size:15px}.qa button:hover{text-decoration:underline}.qa p{white-space:pre-line;overflow-wrap:anywhere;margin:10px 0 0}.qa a{color:#685745;font-size:12px}
+#launch{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:22px;padding:13px 21px;background:#733729;color:white;border-radius:36px;box-shadow:0 6px 28px #3f211b45;display:flex;gap:10px;align-items:center;font-weight:650}
+#launch[hidden],#panel[hidden]{display:none}#panel{position:fixed;bottom:20px;right:20px;width:min(450px,94vw);height:min(800px,94dvh);display:flex;flex-direction:column;background:white;border-radius:20px;box-shadow:0 8px 60px #30201c54;overflow:hidden;border:1px solid #cfbaa7}
+#bar{display:flex;align-items:center;background:#4e261f;color:white;padding:0 12px;gap:14px;font-size:13px;min-height:40px}#bar a{margin-left:auto}#hide{color:white;background:none;font-size:22px;width:38px}iframe{width:100%;flex:1;border:0;min-height:0}
+body:has(#panel:not([hidden])) main{margin-right:470px}
+@media(max-width:1190px){body:has(#panel:not([hidden])) main{margin:auto}}
+@media(max-width:780px){.wrap{padding:20px 15px}.brand{gap:6px}small{font-size:10px;letter-spacing:.06em}header a{padding:5px 8px;font-size:11px}h1{font-size:26px}h1 span{display:block}header p{font-size:12px}.pair{display:block}.qa+.qa{border:0;border-top:1px dashed #ddd4c9}.qa,.meta{padding:13px 15px}.qa h2{font-size:16px}.filters{gap:6px}.filters button{font-size:12px;padding:5px 9px}
+#panel{inset:0;width:100%;height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top)}body:has(#panel:not([hidden])){overflow:hidden}#launch{right:14px}}
+</style></head>
+<body><header><div class="wrap">
+ <div class="brand"><small>汉口　/　BAGONG HOUSE</small><a href="/bagong.html" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
+ <h1>巴公房子 · 住客问答　<span>Guest questions &amp; answers</span></h1>
+ <p>点选中文或英文问题，在右下角客服中试问。住宿须知为自拟示例，非酒店正式政策。请勿填写证件资料。</p>
+ <p>Select a question to try it in chat. Stay policies are examples. Do not share ID details.</p>
+</div></header>
+<main class="wrap">
+<div class="tools"><input id="search" type="search" placeholder="搜索问题或回答 / Search FAQ" aria-label="搜索 / Search" autocomplete="off"><span id="count" role="status"></span></div>
+<div class="filters" id="filters"></div>
+<div id="list">加载中 / Loading…</div>
+</main>
+<button id="launch" aria-expanded="false" aria-controls="panel"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 18H3V4H21V18H12L6 22V18Z" stroke-linejoin="round"/><path d="M7 9H17M7 13H14"/></svg>AI 客服 · Chat</button>
+<section id="panel" hidden aria-label="AI 客服 / Guest chat"><div id="bar">AI 客服 · Chat<a href="/bagong.html" target="_blank" rel="noopener">单独打开 / Open ↗</a><button id="hide" aria-label="收起 / Minimize">−</button></div>
+<iframe title="住客端 / Bagong House guest chat" allow="microphone 'self'"></iframe></section>
+<script>
+const $=s=>document.querySelector(s), list=$('#list'),panel=$('#panel'),launch=$('#launch'),frame=$('iframe');
+const groups={all:'全部 / All',stay:'入住 / Stay',breakfast:'早餐 / Breakfast',amenities:'设施 / Facilities',area:'周边交通 / Getting around',history:'建筑历史 / History'};
+let rows=[],active='all',ready=false,queued=null,trigger=null;
+const post=data=>frame.contentWindow.postMessage(data,location.origin);
+function show(item=null){
+ trigger=document.activeElement;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');
+ if(!frame.hasAttribute('src'))frame.src='/bagong.html';
+ if(item){if(ready)post(item);else queued=item}
+ $('#hide').focus({preventScroll:true});
+}
+function minimize(){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');if(ready)post({type:'bagong:minimize'});trigger?.focus({preventScroll:true})}
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+ if(e.data?.type==='bagong:ready'){ready=true;if(queued){post(queued);queued=null}}
+ if(e.data?.type==='bagong:close')minimize();
+});
+launch.onclick=()=>show();$('#hide').onclick=minimize;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)minimize()});
+function element(tag,parent,text,cls){
+ const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;parent.append(el);return el
+}
+function render(){
+ const needle=$('#search').value.toLowerCase().trim();
+ list.replaceChildren();let count=0,n=0;
+ rows.forEach((r,i)=>{
+  if(active!=='all'&&active!==r.group)return;
+  if(![r.zh,r.en].some(a=>a&&(a.question+' '+a.answer).toLowerCase().includes(needle)))return;
+  count++;
+  const card=element('article',list),meta=element('div',card,null,'meta');
+  element('b',meta,String(i+1).padStart(2,'0')+'　'+groups[r.group]);
+  const draft=r.source==='D';
+  element('span',meta,draft?'自拟示例 · Sample':'公开资料 · Public',draft?'sample':'public');
+  const pair=element('div',card,null,'pair');
+  for(const language of ['zh','en']){
+   const col=element('div',pair,null,'qa');col.lang=language;
+   const a=r[language];if(!a){col.textContent='待核实 / Not available';continue}
+   n++;
+   const btn=element('button',element('h2',col),a.question);
+   btn.title=language==='zh'?'在客服中提问':'Ask in chat';btn.onclick=()=>show({type:'bagong:ask',id:r.id,language});
+   const p=element('p',col);
+   a.answer.split('\n').forEach((line,j)=>{
+    if(j)p.append(document.createElement('br'));
+    if(/^https:\/\/\S+$/.test(line)){
+     const link=element('a',p,line);link.href=line;link.rel='noreferrer';link.target='_blank';
+    }else p.append(document.createTextNode(line));
+   });
+  }
+ });
+ $('#count').textContent=count+' 组 / Topics　·　'+n+' 条 / Answers';
+ if(!count)list.textContent='没有匹配项 / No results';
+}
+for(const [id,label] of Object.entries(groups)){
+ const btn=element('button',$('#filters'),label);btn.dataset.group=id;btn.setAttribute('aria-pressed',id==='all');
+ btn.onclick=()=>{active=id;document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b===btn));render()};
+}
+$('#search').oninput=render;
+fetch('/api/widget/bagong-guide',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{rows=j.entries;render()}).catch(()=>{list.textContent='加载失败，请刷新 / Unable to load the guide. Please reload.'});
+</script></body></html>

@@ -7,10 +7,17 @@ const questions=JSON.parse(read('cases.json'));
 const context={window:{}};
 vm.runInNewContext(read('./admin/public/bagong-topics.js'),context);
 const topic=context.window.bagongTopic;
-assert.equal(records.length,32);
+assert.equal(records.length,44);
+const {detectLanguage,initial}=context.window.bagongQuestions;
+for(const lang of ['zh','en'])assert.equal(new Set(initial(lang)).size,5);
+assert.equal(detectLanguage('When was 巴公房子 built?'),'en');
+assert.equal(detectLanguage('有 Wi-Fi 嗎？'),'zh');
+assert.equal(topic('Live agent','en'),'human agent');
+assert.equal(topic('Live agent','zh'),'转人工');
 for (const row of records){
  for (const lang of ['zh','en']){
    const q=row['q'+lang];assert.equal(topic(q),q);
+   assert.equal(topic(q,lang==='zh'?'en':'zh'),row[lang==='zh'?'qen':'qzh']);
    assert(row[lang].length>10);
    if(row.source==='D')assert.match(row[lang],/自[拟擬]|Sample policy|Draft guidance/);
    else assert(sources[row.source].url.startsWith('https://'));
@@ -23,4 +30,4 @@ for(const c of questions){
 }
 assert.equal(topic('passport ID-BLOCK-TEST'),'No ID');
 assert.equal(topic('transfer to a human'),'human agent');
-console.log('PASS: 64 canonical, 20 paraphrases, source labels, privacy, human intent');
+console.log('PASS: 88 canonical, 20 paraphrases, source labels, privacy, human intent');

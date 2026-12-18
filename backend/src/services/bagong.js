@@ -19,20 +19,51 @@ const byCode=new Map(faq.map(row=>[row.faqCode,digest(JSON.stringify([row.questi
 // Only this pinned bilingual edition may be shown as the sample guide.
 // Draft edits are not published. A supervisor-approved replacement wins.
 export const releaseId = digest(JSON.stringify([...byCode]));
+export const firstEdition=digest(JSON.stringify([...byCode].slice(0,64)));
+export const starters=['checkin','breakfast','facilities','metro','history'];
+export function initialQuestions(lang='zh'){
+ return starters.map(id=>records.find(r=>r.id===id)['q'+lang]);
+}
 export function published(row,edition) {
  return row.tenantId===HOTEL && row.status==='ACTIVE' && byCode.has(row.faqCode) &&
-  (row.reviewStatus==='APPROVED' || (edition===releaseId && row.reviewStatus==='PENDING' && digest(JSON.stringify([row.question,row.answer,row.source]))===byCode.get(row.faqCode)));
+  (row.reviewStatus==='APPROVED' || ((edition===releaseId || (edition===firstEdition && faq.slice(0,64).some(q=>q.faqCode===row.faqCode))) && row.reviewStatus==='PENDING' && digest(JSON.stringify([row.question,row.answer,row.source]))===byCode.get(row.faqCode)));
 }
 const sensitive=/\b(?=[a-z0-9]{7,}\b)(?:[a-z]*\d){3}[a-z0-9]*\b|证件|證件|身[份分][证證]|护照|護照|passport|\bID\b|[0-9]{5}|(?:\d[\s._-]*){6}|@/iu;
+export function detectLanguage(q,previous='zh'){
+ const clean=String(q).normalize('NFKC').trim();
+ const noNames=clean.replace(/巴公房子|黎[黃黄]陂路|大智路|武[汉漢]|咸安坊/g,'');
+ if(/[\u3400-\u9fff]/.test(noNames))return 'zh';
+ if(/^(wi[ -]?fi|ok|hi|hello|\d+)$/i.test(clean))return previous;
+ if(/[a-z]{2}/i.test(noNames))return 'en';
+ return /[\u3400-\u9fff]/.test(clean)?'zh':previous;
+}
 export function classify(raw) {
  const q=String(raw||'').normalize('NFKC').trim().slice(0,500);
- const lang=/[\u3400-\u9fff]/.test(q)?'zh':'en';
+ const lang=detectLanguage(q);
  if(sensitive.test(q))return {lang,kind:'privacy',ids:[]};
- if(/转人工|轉人工|真人|人工客服|转前台|轉前台|联系前台|聯絡前台|找前台|前台服务|前台服務|^前台$|投诉|投訴|front desk|receptionist|human|speak to|talk to|complaint|contact reception|connect me|找人工|前臺|轉櫃台|转接前台|转接人工/i.test(q))return {lang,kind:'transfer',ids:[]};
- const exact=records.find(r=>[r.qzh,r.qen].includes(q));
+ if(/转人工|轉人工|真人|人工客服|转前台|轉前台|联系前台|聯絡前台|找前台|前台服务|前台服務|^前台$|投诉|投訴|front desk|receptionist|human|speak to|talk to|complaint|contact reception|connect me|找人工|前臺|轉櫃台|转接前台|转接人工|live agent|real person|^agent$|找客服|聯繫客服|联系客服|客服人員|前台人工|speak with|talk with/i.test(q))return {lang,kind:'transfer',ids:[]};
+ const key=text=>text.normalize('NFKC').trim().toLowerCase().replace(/[?!.。]+$/u,'');
+ const exact=records.find(r=>[r.qzh,r.qen].some(v=>key(v)===key(q)));
  const ids=exact?[exact.id]:records.filter(r=>new RegExp(r.pattern,'iu').test(q)).map(x=>x.id);
- const priority=['airport','diet','arrival','keycard','lost','tea','builders','original','opening','street','taxi','walk','metro','luggage','history','architecture','parking','access','pets','facilities','booking'].find(id=>ids.includes(id));
+ const priority=['deposit','breakfastroom','takeaway','smoking','wake','parcel','water','floors','residents','wings','protection','bike','airport','diet','arrival','keycard','lost','tea','builders','original','opening','street','taxi','walk','metro','luggage','history','architecture','parking','access','pets','facilities','booking'].find(id=>ids.includes(id));
  return {lang,kind:'faq',ids:priority?[priority]:ids.slice(0,4)};
+}
+// Read only public fields from the same fixed set as chat; never expose pending edits.
+export async function guestGuide(db,convert){
+ const region=await db.region.findFirst({where:{id:DESK,tenantId:HOTEL,isActive:true,tenant:{isActive:true,code:HOTEL,industry:'hotel'}}});
+ if(!region?.settings?.bagong)return null;
+ const rows=await db.knowledgeBase.findMany({where:{tenantId:HOTEL,status:'ACTIVE',faqCode:{in:[...byCode.keys()]}}});
+ const live=new Map(rows.filter(r=>published(r,region.settings.edition)).map(r=>[r.faqCode,r]));
+ const entries=[];
+ for(const {id,group,source} of records){
+  const entry={id,group,source};
+  for(const lang of ['zh','en']){
+   const r=live.get('BG-'+id+'-'+lang);
+   if(r)entry[lang]={question:r.question,answer:convert(r.answer)};
+  }
+  if(entry.zh||entry.en)entries.push(entry);
+ }
+ return entries;
 }
 export async function hotelChat({req,res,db,sessionId,notify}) {
  const {message}=req.body;

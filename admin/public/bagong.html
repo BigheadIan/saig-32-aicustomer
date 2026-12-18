@@ -15,15 +15,30 @@ section{flex:1;min-height:0;position:relative}
 .timux-chat-bubble,.timux-chat-header{display:none!important}
 .timux-chat-input-container{padding-inline:8px!important}.timux-chat-input{font-size:16px!important}
 @media(max-width:600px){main{border-radius:0;height:100dvh}}@media(max-height:560px){header{display:none}aside{font-size:11px;padding:4px 12px}}
+
+header{padding:calc(13px + env(safe-area-inset-top)) 16px 13px}header small{display:block;font-size:10px}header svg{right:32%;opacity:.16;width:90px}
+h1{font-size:22px;display:flex;gap:8px;align-items:baseline}h1 span{font-size:15px}
+button{font:inherit;cursor:pointer}nav{position:absolute;right:13px;top:calc(13px + env(safe-area-inset-top));display:flex;padding:3px;border-radius:11px;background:#46211988;border:1px solid #fffbf138}
+nav button{font-size:12px;color:#fffbf1;border:none;background:none;border-radius:8px;min-height:33px;padding:0 8px;font-weight:600}nav button[aria-pressed=true]{color:#743128;background:#fff6e8}
+#notice{position:absolute;bottom:75px;left:12px;right:12px;z-index:2147483647;background:#253e38;color:white;border-radius:14px;text-align:center;font-size:13px;padding:10px}
+#notice:empty{display:none}#loading{margin:20px;color:#745d51}#guest .timux-chat-window{font-family:inherit}
+#guest .timux-chat-messages{background:#fffdfa;gap:11px;padding:18px 15px}#guest .timux-message.assistant{background:#f2eee7;color:#2f342f;line-height:1.6}
+#guest .timux-suggested-questions{gap:7px;margin-top:5px}
+#guest .timux-suggested-question{background:white;display:flex;align-items:center;justify-content:space-between;text-align:left;color:#65372a;border-color:#dbc9ba;border-radius:13px;font-size:14px;padding:10px 14px;line-height:1.38}
+#guest .timux-suggested-question:after{content:'↗';margin-left:8px;color:#96533e}
+#guest .timux-suggested-question:hover{background:#fff5ec}
+#guest .timux-voice-hint{font-size:11px;color:#695f57;padding:6px 4px}
+#guest .timux-chat-input-container{gap:5px}
+#guest .timux-bagong-desk{white-space:pre-line!important;min-height:40px;padding:5px 10px!important;min-width:78px;font-weight:600;line-height:1.25}
+.readAloud{display:block;border:0;margin-top:6px;padding:4px 0;background:none;color:#743128;font-weight:600;font-size:13px}
+@media(max-width:380px){h1 span{display:none}#guest .timux-bagong-desk{min-width:74px;padding:4px!important}#guest .timux-chat-input{font-size:14px!important}}
+@media(max-height:560px){header{display:block;padding-block:5px}header small,header svg{display:none}nav{top:2px}nav button{min-height:24px}h1{font-size:18px}}
 </style></head><body>
-<main><header><small>汉口　/　HANKOU · WUHAN</small><h1>巴公房子 <span>Bagong House</span></h1>
+<main><header><nav aria-label="回复语言 / Reply language"><button id="auto" data-mode-choice="auto">自动</button><button data-mode-choice="zh">中文</button><button data-mode-choice="en">EN</button></nav><small>汉口　/　HANKOU · WUHAN</small><h1>巴公房子 <span>Bagong House</span></h1>
 <svg viewBox="0 0 120 96" fill="none" stroke="#f8d7a4" stroke-width="1.2" aria-hidden="true"><defs><g id="arch"><path d="M0 32V12a10 10 0 0 1 20 0v20M4 32V12a6 6 0 0 1 12 0v20M4 13h12M10 13v19"/></g></defs><path d="M4 96V48h116M0 44h120M20 44V28h85v16M35 28Q37 10 60 8q24 3 26 20M60 8V0M0 82h120M0 86h120M29 28v16m16-16v16m16-16v16m16-16v16m16-16v16"/><use href="#arch" x="10" y="50"/><use href="#arch" x="38" y="50"/><use href="#arch" x="66" y="50"/><use href="#arch" x="94" y="50"/></svg>
-</header><aside>住宿须知为自拟示例。人工与通话仅联系本页客服，非酒店前台。勿提供证件资料。<br>Sample policies. Chat and web calls reach guest support, not hotel reception. Never share ID details.</aside>
-<section id="guest" aria-label="住客问答 / Guest chat"></section></main>
-<script src="/bagong-topics.js?v=32r1"></script>
-<script src="/api/widget.js?v=bagong32r1" data-tenant="cs_bagong" data-standalone="true"></script>
-<script>
-const attach=()=>{const w=document.querySelector('.timux-chat-window'),area=document.querySelector('#guest');
- if(w && w.parentNode!==area){area.append(w);watch.disconnect()}};
-const watch=new MutationObserver(attach);watch.observe(document.body,{childList:true,subtree:true});attach();
-</script></body></html>
+</header>
+<aside id="policy"></aside>
+<section id="guest" aria-label="住客问答 / Guest chat"><p id="loading">正在连接 / Connecting…</p><div id="notice" role="status"></div></section></main>
+<script src="/bagong-topics.js?v=32r2"></script>
+<script src="/bagong-ui.js?v=32r2"></script>
+<script src="/api/widget.js?v=bagong32r2" data-tenant="cs_bagong" data-standalone="true"></script></body></html>
