@@ -1,7 +1,7 @@
 {
   "admin/public/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "74e1a0c123e0bd7675d51d80269558928f5607b061336fb1d938d7565914d7d7",
+    "result": "c0c289fce82b55d6f22ecf687dd92d45e252fd453fe1fc2d283fc205b5f57f7c",
     "edits": [
       [
         3664,
@@ -79,6 +79,11 @@
         "config.tenantCode==='cs_bagong'?uiText('住客客服已接手。','A guest service agent has joined the chat.'):"
       ],
       [
+        106099,
+        106099,
+        "          if(config.tenantCode==='cs_bagong') (data.messages||[]).filter(m=>m.senderType==='AGENT').forEach(m=>addMessage('🧑‍💼 '+m.content,'assistant'));\n"
+      ],
+      [
         106233,
         106233,
         "config.tenantCode==='cs_bagong'?uiText('客服已结束对话。','The agent has ended the chat.'):"
@@ -116,7 +121,7 @@
       [
         128747,
         128747,
-        "config.tenantCode==='cs_bagong' ? '非酒店前台 · 仅发送问题主题 / Topics only · No ID' : "
+        "config.tenantCode==='cs_bagong' ? '人工对话发送原文 · 请勿填写证件资料 / Live chat shares your message · No ID' : "
       ],
       [
         129366,
@@ -136,12 +141,17 @@
       [
         141802,
         141802,
-        "    if(config.tenantCode==='cs_bagong' && message)window.BagongUI?.onQuestion(message);\n    if (config.tenantCode === 'cs_bagong' && /\\b(?=[a-z0-9]{7,}\\b)(?:[a-z]*\\d){3}[a-z0-9]*\\b|证件|證件|身[份分][證证]|护照|護照|passport|\\bID\\b|[0-9]{5}|(?:\\d[ ._-]*){6}|@/i.test(message.normalize('NFKC'))) {\n      messageInput.value = '';\n      return addMessage('请勿发送证件或个人资料。 / Please do not enter personal or ID details.', 'assistant');\n    }\n"
+        "    if(config.tenantCode==='cs_bagong' && message)window.BagongUI?.onQuestion(message);\n    if (config.tenantCode==='cs_bagong' && sendButton.disabled) return;\n    if (config.tenantCode==='cs_bagong' && !window.bagongQuestions?.privateText)\n      return addMessage('请刷新页面后重试。 / Please reload the page.', 'assistant');\n    if (config.tenantCode==='cs_bagong' && window.bagongQuestions.privateText(message)) {\n      messageInput.value = '';\n      return addMessage('请勿发送证件或个人资料。 / Please do not enter personal or ID details.', 'assistant');\n    }\n"
       ],
       [
         142836,
         142836,
-        "    if(config.tenantCode==='cs_bagong'){\n      // Send a public topic, never a guest's unstructured text.\n      message=window.bagongTopic?.(message,window.BagongUI?.language()) || 'Other enquiry';\n    }\n"
+        "    if(config.tenantCode==='cs_bagong' && !isTransferred){\n      // The automated FAQ only receives a public topic.\n      message=window.bagongTopic?.(message,window.BagongUI?.language()) || 'Other enquiry';\n    }\n"
+      ],
+      [
+        143218,
+        143218,
+        "      if(config.tenantCode==='cs_bagong'){\n        var receipt=document.createElement('small');\n        receipt.style.cssText='display:block;font-size:12px;margin-top:4px;white-space:normal';\n        receipt.setAttribute('role','status');\n        receipt.textContent=uiText('发送中…','Sending…');\n        userEl.appendChild(receipt);\n        var controller=new AbortController();\n        var deadline=setTimeout(function(){controller.abort()},12000);\n        fetch(config.apiBase+'/api/widget/human-chat',{\n          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,\n          body:JSON.stringify({tenantCode:config.tenantCode,message:message,sessionId:sessionId})\n        }).then(async function(r){\n          if(r.status===409){\n            receipt.textContent=uiText('未送达：请重新转人工。','Not sent. Please reconnect to a live agent.');\n            isTransferred=false; stopPolling(); lastPolledAt=null;\n            return;\n          }\n          if(r.status===422){\n            receipt.textContent=uiText('未发送，请勿提供证件信息。','Not sent. Do not share ID details.');\n            return;\n          }\n          var ack=await r.json();\n          if(!r.ok||!ack.success||!ack.messageId)throw Error('unconfirmed');\n          receipt.textContent=ack.status==='WAITING'?uiText('已加入队列，等待接取','Queued for an agent'):uiText('已发送，未确认已读','Sent · no read receipt');\n        }).catch(function(){\n          receipt.textContent=uiText('未确认送达，请检查网络后重试。','Delivery unconfirmed. Check your connection and retry.');\n          if(!messageInput.value && isTransferred)messageInput.value=message;\n        }).finally(function(){\n          clearTimeout(deadline);sendButton.disabled=false;phoneModeProcessing=false;\n          if(micButton)micButton.disabled=false;\n        });\n        return;\n      }\n"
       ],
       [
         145154,
@@ -172,7 +182,7 @@
   },
   "admin/src/App.jsx": {
     "base": "10405eb33add5609bb2b2ccfacbb0377304f26058a61a6e394c2539e47c57eb6",
-    "result": "822e2fa2315269921870a0e900a6445d7b4091ac57904d5efd35709f9b038012",
+    "result": "79034aa6ddf143899c623d98340690f4cd497bc697835b3495ede572b46aca3d",
     "edits": [
       [
         2417,
@@ -182,7 +192,12 @@
       [
         2912,
         2912,
-        "  if(kind==='hotel')return <section className=\"max-w-3xl mx-auto p-8 space-y-6\">\n    <p className=\"text-sm text-amber-900\">巴公房子 ｜ 住客服務中心</p><h1 className=\"text-3xl font-bold\">接待住客</h1>\n    <p>進入「客服接待」並點「上線」。文字請求按「接取」，來電按「接聽」，允許瀏覽器使用麥克風。服務結束後請結案，下班前點「下線」。</p>\n    <p>住客端只傳送問題主題。請勿索取證件、房號或照片。通話僅連接本服務的值班客服，並未接通酒店前台或市話。</p>\n    <p>住宿須知為自擬示例，不能承諾房況、價格或預訂。主管可到「雙語知識庫」核對中英文與來源，再用「測試與演練」檢查回答。</p>\n    <a className=\"inline-block underline\" href=\"/bagong.html\" target=\"_blank\" rel=\"noreferrer\">開啟住客問答頁 ↗</a></section>;\n"
+        "  if(kind==='hotel')return <section className=\"max-w-3xl mx-auto p-8 space-y-6\">\n    <p className=\"text-sm text-amber-900\">巴公房子 ｜ 住客服務中心</p><h1 className=\"text-3xl font-bold\">接待住客</h1>\n    <p>進入「客服接待」並點「上線」。文字請求按「接取」，來電按「接聽」，允許瀏覽器使用麥克風。服務結束後請結案，下班前點「下線」。</p>\n    <p>智能问答只发送问题主题，转人工后会收到住客原文。請勿索取證件、房號或照片。通話僅連接本服務的值班客服，並未接通酒店前台或市話。</p>\n    <p>住宿須知為自擬示例，不能承諾房況、價格或預訂。主管可到「雙語知識庫」核對中英文與來源，再用「測試與演練」檢查回答。</p>\n    <a className=\"inline-block underline\" href=\"/bagong.html\" target=\"_blank\" rel=\"noreferrer\">開啟住客問答頁 ↗</a></section>;\n"
+      ],
+      [
+        4272,
+        4290,
+        ", user } = useAuthStore();\n  const bagong = user ? user.regionId === 'cs_bagong_desk' || user.workspace?.tenantId === 'cs_bagong'\n    : new URLSearchParams(location.search).get('tenant') === 'cs_bagong';\n  useEffect(() => {\n    if (!bagong) return;\n    let dispose, cancelled = false;\n    const languageModule='/bagong-locale.js?v=3';\n    import(/* @vite-ignore */ languageModule).then(({localize})=>{\n      if(!cancelled) dispose=localize();\n    });\n    return ()=>{cancelled=true;dispose?.()};\n  }, [bagong]"
       ]
     ]
   },
@@ -233,6 +248,42 @@
       ]
     ]
   },
+  "admin/src/pages/AgentWorkbench.jsx": {
+    "base": "8386be49ebb53059baf20fdccf6a691882999cca6c204de4388d098ee041ccea",
+    "result": "acf3e13d65ef7cac38694b2afe71f2bfe313ffbf7dd7ae82271cbb9de5d3c84b",
+    "edits": [
+      [
+        2446,
+        2446,
+        "  const bagongDesk=user?.workspace?.tenantId==='cs_bagong' || user?.regionId==='cs_bagong_desk';\n"
+      ],
+      [
+        8259,
+        8259,
+        ".message.id"
+      ],
+      [
+        11505,
+        11505,
+        "bagongDesk && response.data.data.isDefault ? '您好，我是客服'+(user?.name||'')+'，很高兴为您服务！' : "
+      ],
+      [
+        13002,
+        13002,
+        "\n  // Reconcile missed hotel messages on reconnect and while the desk stays open.\n  useEffect(() => {\n    const id=selectedConversation?.id;\n    if(!bagongDesk || !id)return;\n    let cancelled=false,checking=false;\n    const sync=async()=>{\n      if(checking)return;\n      checking=true;\n      try {\n        const {data}=await api.get('/agent/conversation/'+id+'/messages?sort=desc&limit=20');\n        if(cancelled || selectedConversationRef.current?.id!==id || !data.success)return;\n        setMessages(prev=>{\n          const added=(data.data||[]).filter(row=>!prev.some(old=>old.id===row.id));\n          if(!added.length)return prev;\n          return [...prev,...added].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));\n        });\n      } catch { /* the next interval retries */ } finally {checking=false}\n    };\n    const timer=setInterval(sync,8000);\n    const off=onConnectionChange(connected=>{if(connected)sync()});\n    return ()=>{cancelled=true;clearInterval(timer);off()};\n  },[bagongDesk,selectedConversation?.id]);\n"
+      ],
+      [
+        38570,
+        38570,
+        "data-verbatim={msg.senderType==='CUSTOMER'?true:undefined} "
+      ],
+      [
+        77595,
+        77595,
+        "data-verbatim={msg.senderType==='CUSTOMER'?true:undefined} "
+      ]
+    ]
+  },
   "admin/src/pages/CaseCenter.jsx": {
     "base": "c64ead5d323a626c6d72f91373cbee7796ece5b926424665dc01b46f518b8934",
     "result": "3b9d04e0f481cafee0ccc13ea1f043e59e4dba32af60635011d6f8fd069fabdd",
@@ -256,8 +307,18 @@
   },
   "admin/src/pages/Knowledges.jsx": {
     "base": "3780db8871e3d7adf64241928c4a443c5fe82a1a62bed50c8e204d94566b0f7b",
-    "result": "481dcecdc4f211cc73957786434c1619702b9ce8e586151d099049be19394f76",
+    "result": "188cb6f37dd5dbb08d77cf520d2f07c76966eab61b4548e56f172fb90bb88cbe",
     "edits": [
+      [
+        8031,
+        8042,
+        "async (item) => {\n    const localeModule='/bagong-locale.js?v=3';\n    const display=workspace?.tenantId==='cs_bagong' ? (await import(/* @vite-ignore */ localeModule)).cn : text=>text;"
+      ],
+      [
+        8163,
+        8203,
+        "display(item.question),\n      answer: display(item.answer)"
+      ],
       [
         26365,
         26368,
@@ -334,6 +395,17 @@
         35698,
         35698,
         "selectedTenantCode==='cs_bagong'?'例如：早餐几点？ / When was Bagong House built?':"
+      ]
+    ]
+  },
+  "admin/src/services/websocket.js": {
+    "base": "1fd6ca16cf703d574252bd9ee5b07f1ccba0f75c0add8fe05594a54411843494",
+    "result": "812719ddbdb5b7e09a4ffc59c6f2c0393f6519b4e1baecd314d84daefd653f55",
+    "edits": [
+      [
+        2847,
+        2847,
+        ".message.id"
       ]
     ]
   },
@@ -419,22 +491,37 @@
   },
   "backend/src/routes/widget.js": {
     "base": "baa55ab9c59471d29a55d67a6fd3b7e08dedbb6f6da807ca7953e76b69f0733b",
-    "result": "7710cf8bc1bed1973e1776aaeb636a97ee5d91db52eb517a71c9dfce8d81943d",
+    "result": "c0b38d29b7b99955694f79f56600583145f61a665e34f5f8c1ffb7d8e5e20848",
     "edits": [
       [
         8517,
         8517,
-        "import { HOTEL, hotelChat, initialQuestions, guestGuide } from '../services/bagong.js';\n"
+        "import { HOTEL, hotelChat, hotelHumanChat, simplify, initialQuestions, guestGuide } from '../services/bagong.js';\n"
       ],
       [
         9140,
         9140,
-        "router.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,toTraditionalChinese);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/human-chat'||req.path==='/transfer'){\n    if(req.path==='/transfer')req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
+        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
       ],
       [
         71196,
         71196,
         "      if (tenantCode===HOTEL || socket.data?.bagongSeat) return typeof ack==='function' && ack({success:false,error:'Use guest services'});\n"
+      ],
+      [
+        83294,
+        83294,
+        ", assignedAgentId=null"
+      ],
+      [
+        83338,
+        83377,
+        "let target=io.to('conversation:'+conversationId);\n    if(assignedAgentId)target=target.to('agent:'+assignedAgentId);\n    target"
+      ],
+      [
+        84403,
+        84403,
+        "req.body?.tenantCode===HOTEL ? simplify(payload.reply) : "
       ],
       [
         84955,
@@ -445,6 +532,17 @@
         204517,
         204517,
         "tenant.code===HOTEL ? initialQuestions() : "
+      ]
+    ]
+  },
+  "backend/src/services/conversationService.js": {
+    "base": "301e67498661dfb4536e752cd65d3268037fc4d5e7308dd8db44389e857e0417",
+    "result": "0f67e8d3630cd056ffecc7d15823054fa88409f468ac8c72620ab268021ab52f",
+    "edits": [
+      [
+        6568,
+        6568,
+        "options.preserveLocale ? content : "
       ]
     ]
   },
@@ -472,7 +570,7 @@
   },
   "backend/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "74e1a0c123e0bd7675d51d80269558928f5607b061336fb1d938d7565914d7d7",
+    "result": "c0c289fce82b55d6f22ecf687dd92d45e252fd453fe1fc2d283fc205b5f57f7c",
     "edits": [
       [
         3664,
@@ -550,6 +648,11 @@
         "config.tenantCode==='cs_bagong'?uiText('住客客服已接手。','A guest service agent has joined the chat.'):"
       ],
       [
+        106099,
+        106099,
+        "          if(config.tenantCode==='cs_bagong') (data.messages||[]).filter(m=>m.senderType==='AGENT').forEach(m=>addMessage('🧑‍💼 '+m.content,'assistant'));\n"
+      ],
+      [
         106233,
         106233,
         "config.tenantCode==='cs_bagong'?uiText('客服已结束对话。','The agent has ended the chat.'):"
@@ -587,7 +690,7 @@
       [
         128747,
         128747,
-        "config.tenantCode==='cs_bagong' ? '非酒店前台 · 仅发送问题主题 / Topics only · No ID' : "
+        "config.tenantCode==='cs_bagong' ? '人工对话发送原文 · 请勿填写证件资料 / Live chat shares your message · No ID' : "
       ],
       [
         129366,
@@ -607,12 +710,17 @@
       [
         141802,
         141802,
-        "    if(config.tenantCode==='cs_bagong' && message)window.BagongUI?.onQuestion(message);\n    if (config.tenantCode === 'cs_bagong' && /\\b(?=[a-z0-9]{7,}\\b)(?:[a-z]*\\d){3}[a-z0-9]*\\b|证件|證件|身[份分][證证]|护照|護照|passport|\\bID\\b|[0-9]{5}|(?:\\d[ ._-]*){6}|@/i.test(message.normalize('NFKC'))) {\n      messageInput.value = '';\n      return addMessage('请勿发送证件或个人资料。 / Please do not enter personal or ID details.', 'assistant');\n    }\n"
+        "    if(config.tenantCode==='cs_bagong' && message)window.BagongUI?.onQuestion(message);\n    if (config.tenantCode==='cs_bagong' && sendButton.disabled) return;\n    if (config.tenantCode==='cs_bagong' && !window.bagongQuestions?.privateText)\n      return addMessage('请刷新页面后重试。 / Please reload the page.', 'assistant');\n    if (config.tenantCode==='cs_bagong' && window.bagongQuestions.privateText(message)) {\n      messageInput.value = '';\n      return addMessage('请勿发送证件或个人资料。 / Please do not enter personal or ID details.', 'assistant');\n    }\n"
       ],
       [
         142836,
         142836,
-        "    if(config.tenantCode==='cs_bagong'){\n      // Send a public topic, never a guest's unstructured text.\n      message=window.bagongTopic?.(message,window.BagongUI?.language()) || 'Other enquiry';\n    }\n"
+        "    if(config.tenantCode==='cs_bagong' && !isTransferred){\n      // The automated FAQ only receives a public topic.\n      message=window.bagongTopic?.(message,window.BagongUI?.language()) || 'Other enquiry';\n    }\n"
+      ],
+      [
+        143218,
+        143218,
+        "      if(config.tenantCode==='cs_bagong'){\n        var receipt=document.createElement('small');\n        receipt.style.cssText='display:block;font-size:12px;margin-top:4px;white-space:normal';\n        receipt.setAttribute('role','status');\n        receipt.textContent=uiText('发送中…','Sending…');\n        userEl.appendChild(receipt);\n        var controller=new AbortController();\n        var deadline=setTimeout(function(){controller.abort()},12000);\n        fetch(config.apiBase+'/api/widget/human-chat',{\n          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,\n          body:JSON.stringify({tenantCode:config.tenantCode,message:message,sessionId:sessionId})\n        }).then(async function(r){\n          if(r.status===409){\n            receipt.textContent=uiText('未送达：请重新转人工。','Not sent. Please reconnect to a live agent.');\n            isTransferred=false; stopPolling(); lastPolledAt=null;\n            return;\n          }\n          if(r.status===422){\n            receipt.textContent=uiText('未发送，请勿提供证件信息。','Not sent. Do not share ID details.');\n            return;\n          }\n          var ack=await r.json();\n          if(!r.ok||!ack.success||!ack.messageId)throw Error('unconfirmed');\n          receipt.textContent=ack.status==='WAITING'?uiText('已加入队列，等待接取','Queued for an agent'):uiText('已发送，未确认已读','Sent · no read receipt');\n        }).catch(function(){\n          receipt.textContent=uiText('未确认送达，请检查网络后重试。','Delivery unconfirmed. Check your connection and retry.');\n          if(!messageInput.value && isTransferred)messageInput.value=message;\n        }).finally(function(){\n          clearTimeout(deadline);sendButton.disabled=false;phoneModeProcessing=false;\n          if(micButton)micButton.disabled=false;\n        });\n        return;\n      }\n"
       ],
       [
         145154,

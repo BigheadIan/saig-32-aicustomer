@@ -28,10 +28,10 @@ body:has(#panel:not([hidden])) main{margin-right:470px}
 #panel{inset:0;width:100%;height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top)}body:has(#panel:not([hidden])){overflow:hidden}#launch{right:14px}}
 </style></head>
 <body><header><div class="wrap">
- <div class="brand"><small>汉口　/　BAGONG HOUSE</small><a href="/bagong.html" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
+ <div class="brand"><small>汉口　/　BAGONG HOUSE</small><a href="/bagong.html?v=3" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
  <h1>巴公房子 · 住客问答　<span>Guest questions &amp; answers</span></h1>
- <p>点选中文或英文问题，在右下角客服中试问。住宿须知为自拟示例，非酒店正式政策。请勿填写证件资料。</p>
- <p>Select a question to try it in chat. Stay policies are examples. Do not share ID details.</p>
+ <p>点选问题在客服中试问。问答根据公开资料整理，并非酒店官方问答。住宿须知为自拟示例，非酒店正式政策。请勿填写证件资料。</p>
+ <p>Select a question to try it in chat. This is an independent guide, not an official hotel FAQ. Stay policies are examples. Do not share ID details.</p>
 </div></header>
 <main class="wrap">
 <div class="tools"><input id="search" type="search" placeholder="搜索问题或回答 / Search FAQ" aria-label="搜索 / Search" autocomplete="off"><span id="count" role="status"></span></div>
@@ -43,12 +43,12 @@ body:has(#panel:not([hidden])) main{margin-right:470px}
 <iframe title="住客端 / Bagong House guest chat" allow="microphone 'self'"></iframe></section>
 <script>
 const $=s=>document.querySelector(s), list=$('#list'),panel=$('#panel'),launch=$('#launch'),frame=$('iframe');
-const groups={all:'全部 / All',stay:'入住 / Stay',breakfast:'早餐 / Breakfast',amenities:'设施 / Facilities',area:'周边交通 / Getting around',history:'建筑历史 / History'};
-let rows=[],active='all',ready=false,queued=null,trigger=null;
+const groups={all:'全部 / All',stay:'入住 / Stay',breakfast:'早餐 / Breakfast',amenities:'设施 / Facilities',area:'周边交通 / Getting around',history:'建筑历史 / History',gov:'政府网站资料 / Government sources'};
+let rows=[],active=location.hash==='#gov'?'gov':'all',ready=false,queued=null,trigger=null;
 const post=data=>frame.contentWindow.postMessage(data,location.origin);
 function show(item=null){
  trigger=document.activeElement;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');
- if(!frame.hasAttribute('src'))frame.src='/bagong.html';
+ if(!frame.hasAttribute('src'))frame.src='/bagong.html?v=3';
  if(item){if(ready)post(item);else queued=item}
  $('#hide').focus({preventScroll:true});
 }
@@ -67,13 +67,14 @@ function render(){
  const needle=$('#search').value.toLowerCase().trim();
  list.replaceChildren();let count=0,n=0;
  rows.forEach((r,i)=>{
-  if(active!=='all'&&active!==r.group)return;
+  const official=['zh','en'].every(lang=>/https:\/\/www\.(?:wuhan|qingshan)\.gov\.cn\//.test(r[lang]?.answer||''));
+  if(active==='gov'?!official:active!=='all'&&active!==r.group)return;
   if(![r.zh,r.en].some(a=>a&&(a.question+' '+a.answer).toLowerCase().includes(needle)))return;
   count++;
   const card=element('article',list),meta=element('div',card,null,'meta');
   element('b',meta,String(i+1).padStart(2,'0')+'　'+groups[r.group]);
   const draft=r.source==='D';
-  element('span',meta,draft?'自拟示例 · Sample':'公开资料 · Public',draft?'sample':'public');
+  element('span',meta,draft?'自拟示例 · Sample':official?'政府网站 · Gov.cn':'公开资料 · Public',draft?'sample':'public');
   const pair=element('div',card,null,'pair');
   for(const language of ['zh','en']){
    const col=element('div',pair,null,'qa');col.lang=language;
@@ -94,8 +95,8 @@ function render(){
  if(!count)list.textContent='没有匹配项 / No results';
 }
 for(const [id,label] of Object.entries(groups)){
- const btn=element('button',$('#filters'),label);btn.dataset.group=id;btn.setAttribute('aria-pressed',id==='all');
- btn.onclick=()=>{active=id;document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b===btn));render()};
+ const btn=element('button',$('#filters'),label);btn.dataset.group=id;btn.setAttribute('aria-pressed',id===active);
+ btn.onclick=()=>{active=id;history.replaceState(null,'',id==='gov'?'#gov':location.pathname+location.search);document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b===btn));render()};
 }
 $('#search').oninput=render;
 fetch('/api/widget/bagong-guide',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{rows=j.entries;render()}).catch(()=>{list.textContent='加载失败，请刷新 / Unable to load the guide. Please reload.'});

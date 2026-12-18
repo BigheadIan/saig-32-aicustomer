@@ -2,13 +2,15 @@
 
 武汉住客中英文问答，适配现有多租户客服平台。手机端、工作台及知识库属于同一个租户。
 
-- [手机住客入口](https://ai-customer-service.timux.site/bagong.html) · [客服登入](https://ai-customer-service.timux.site/login)
+- [手机住客入口](https://ai-customer-service.timux.site/bagong.html) · [客服登入](https://ai-customer-service.timux.site/login?tenant=cs_bagong)
 - 入住、设施、周边、交通及建筑史共 44 个主题（88 条回答），中文及英文各一份。历史回答附原始资料链接。住宿须知为自拟示例，不代表酒店政策，亦不提供订房或实时库存。
 - 在线时点「人工客服 / Live agent」请求接待，或点电话图标发起浏览器通话。需要客服登录、上班并接取。不拨打市话，不代表酒店前台。离线不会承诺回拨。
-- 请勿填写或口述证件资料。页面把提问转为标准主题，未识别的内容只作为其他咨询；客服无法看到住客自由输入的原文。
+- 请勿填写或口述证件资料。自动问答仅发送标准主题。进入人工队列后，新消息以原文发送给客服，排队和接取后均可发送。发送成功表示系统已保存，不代表客服已读。若显示“未确认送达”，请先核对再重试。
 - 一般客服使用客服接待、住客服务案件及操作说明。主管另有总览、住客资料、知识库、训练、常用回复、报表、人员管理、操作记录和测试。中英文页面均无自动演示。
 
 ## 双语体验
+- 住客端、问答页与专属后台使用简体中文。通过宿主已安装的 opencc-js 转换界面文案，保留英文和住客原文。共用登录页不加租户参数时仍使用平台默认语言。
+- [政府网站资料](https://ai-customer-service.timux.site/bagong-widget-test.html?v=3#gov)：按来源筛选整理的双语问题，非酒店发布的官方 FAQ。10 组历史回答均有武汉市政府网站的公开资料链接。
 - [问答对照与浮窗](https://ai-customer-service.timux.site/bagong-widget-test.html)：分类搜索，点击中英文问题发送到与手机端共用的聊天页。收起浮窗不会结束通话。
 - 开始时提供 5 个常用问题。自动模式跟随提问语言；右上角可固定中文或英文，切回自动即可恢复。手动选择还会切换最近的知识库回答，不翻译真人对话。
 - 「Listen / 朗读」只用设备已有语音。浏览器没有对应本地声音时会提示。电话接真人客服，不是自动语音识别、语音机器人或同声翻译。
@@ -29,4 +31,4 @@
 
 ## English
 
-Open the mobile page to ask a question in English or Chinese. Historical answers link to public sources. Stay policies are examples, not verified hotel terms. The Agent button and web calls reach the on-duty guest support team, not hotel reception. Do not send or read out any ID details. This repository contains the tenant extension and reproducible integration changes, not the private host platform.
+Ask a question in English or Chinese. The FAQ sends only a topic. Once you enter the live chat queue, new messages go to guest support as written. A sent message is not a read receipt. Historical answers link to public sources. Stay policies are examples, not verified hotel terms. The Agent button and web calls reach the on-duty guest support team, not hotel reception. Do not send or read out any ID details. This repository contains the tenant extension and reproducible integration changes, not the private host platform.

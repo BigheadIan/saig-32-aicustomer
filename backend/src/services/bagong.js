@@ -1,3 +1,5 @@
+import { Converter } from 'opencc-js/t2cn';
+export const simplify = Converter({from:'tw',to:'cn'});
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { getOrCreateConversation, saveMessage, saveBotMessageIfOwned } from './conversationService.js';
@@ -29,6 +31,10 @@ export function published(row,edition) {
   (row.reviewStatus==='APPROVED' || ((edition===releaseId || (edition===firstEdition && faq.slice(0,64).some(q=>q.faqCode===row.faqCode))) && row.reviewStatus==='PENDING' && digest(JSON.stringify([row.question,row.answer,row.source]))===byCode.get(row.faqCode)));
 }
 const sensitive=/\b(?=[a-z0-9]{7,}\b)(?:[a-z]*\d){3}[a-z0-9]*\b|证件|證件|身[份分][证證]|护照|護照|passport|\bID\b|[0-9]{5}|(?:\d[\s._-]*){6}|@/iu;
+function privateText(text){
+ const filtered=text.normalize('NFKC').replace(/\p{Cf}/gu,'');
+ return sensitive.test(filtered) || /证件|證件|身[份分][证證]|[护護]照|passport|(?:\d\D{0,3}){6}/iu.test(filtered.replace(/[\s._-]/g,''));
+}
 export function detectLanguage(q,previous='zh'){
  const clean=String(q).normalize('NFKC').trim();
  const noNames=clean.replace(/巴公房子|黎[黃黄]陂路|大智路|武[汉漢]|咸安坊/g,'');
@@ -40,7 +46,7 @@ export function detectLanguage(q,previous='zh'){
 export function classify(raw) {
  const q=String(raw||'').normalize('NFKC').trim().slice(0,500);
  const lang=detectLanguage(q);
- if(sensitive.test(q))return {lang,kind:'privacy',ids:[]};
+ if(privateText(q))return {lang,kind:'privacy',ids:[]};
  if(/转人工|轉人工|真人|人工客服|转前台|轉前台|联系前台|聯絡前台|找前台|前台服务|前台服務|^前台$|投诉|投訴|front desk|receptionist|human|speak to|talk to|complaint|contact reception|connect me|找人工|前臺|轉櫃台|转接前台|转接人工|live agent|real person|^agent$|找客服|聯繫客服|联系客服|客服人員|前台人工|speak with|talk with/i.test(q))return {lang,kind:'transfer',ids:[]};
  const key=text=>text.normalize('NFKC').trim().toLowerCase().replace(/[?!.。]+$/u,'');
  const exact=records.find(r=>[r.qzh,r.qen].some(v=>key(v)===key(q)));
@@ -49,6 +55,11 @@ export function classify(raw) {
  return {lang,kind:'faq',ids:priority?[priority]:ids.slice(0,4)};
 }
 // Read only public fields from the same fixed set as chat; never expose pending edits.
+function cited(row){
+ if(!/^BG-(opening|tea)-(zh|en)$/.test(row.faqCode) || row.reviewStatus!=='PENDING')return row.answer;
+ const label=row.faqCode.endsWith('-en')?'Further reading: Wuhan Municipal Government · Changjiang Daily':'另见：武汉市政府／长江日报 · 百年巴公房子变身酒店对外开放';
+ return row.answer+'\n'+label+' · 2024-12-06\nhttps://www.wuhan.gov.cn/sy/whyw/202412/t20241206_2494358.shtml';
+}
 export async function guestGuide(db,convert){
  const region=await db.region.findFirst({where:{id:DESK,tenantId:HOTEL,isActive:true,tenant:{isActive:true,code:HOTEL,industry:'hotel'}}});
  if(!region?.settings?.bagong)return null;
@@ -59,7 +70,7 @@ export async function guestGuide(db,convert){
   const entry={id,group,source};
   for(const lang of ['zh','en']){
    const r=live.get('BG-'+id+'-'+lang);
-   if(r)entry[lang]={question:r.question,answer:convert(r.answer)};
+   if(r)entry[lang]={question:convert(r.question),answer:convert(cited(r))};
   }
   if(entry.zh||entry.en)entries.push(entry);
  }
@@ -81,7 +92,7 @@ export async function hotelChat({req,res,db,sessionId,notify}) {
  const valid=rows.filter(row=>published(row,edition));
  // Only canonical topics, never guest free text, reach the shared conversation store.
  const label=kind==='transfer'?'前台协助 / Reception':valid.map(x=>x.question).join(' / ')||'其他咨询 / Other enquiry';
- notify(c.id,await saveMessage(c.id,'CUSTOMER',label));
+ notify(c.id,await saveMessage(c.id,'CUSTOMER',simplify(label)));
  let status=c.status;
  if(kind==='transfer' && status==='BOT'){
   const agents=await db.user.findMany({where:{regionId:DESK,status:'ACTIVE',onlineStatus:'ONLINE'},select:{id:true}});
@@ -89,12 +100,40 @@ export async function hotelChat({req,res,db,sessionId,notify}) {
   await db.conversation.updateMany({where:{id:c.id,regionId:DESK,status:'BOT'},data:{status:'WAITING',botHandoffReason:'住客请求人工接待',botHandoffAt:new Date()}});
   status=(await db.conversation.findUniqueOrThrow({where:{id:c.id},select:{status:true}})).status;
  }
- const handoff=(active)=>send(active?(en?'A guest service agent has joined the chat.':'住客客服已接手。'):(en?'Waiting for a guest service agent. This is not the hotel front desk.':'已进入住客客服队列，正在等待接取。未联系酒店前台。'),{intent:'DESK',conversationId:c.id,transferToHuman:true,agentActive:active});
+ const handoff=(active)=>send(active?(en?'A guest service agent has joined the chat.':'住客客服已接手。'):(en?'Waiting for a guest service agent. Your next messages will go to guest support, not hotel reception.':'已进入住客客服队列，正在等待接取。后续消息将原文发送给本站客服，非酒店前台。'),{intent:'DESK',conversationId:c.id,transferToHuman:true,agentActive:active});
  if(status==='WAITING'||status==='ASSIGNED')return handoff(status==='ASSIGNED');
  if(status!=='BOT')return res.status(409).json({success:false});
- const reply=valid.length?valid.map(x=>x.answer).join('\n\n'):(en?'I can’t confirm that. Please check with reception. No service has been arranged.':'暂无可核实的信息，请向前台确认。未安排任何服务。');
- const saved=await saveBotMessageIfOwned(c.id,reply);
+ const reply=valid.length?valid.map(cited).join('\n\n'):(en?'I can’t confirm that. Please check with reception. No service has been arranged.':'暂无可核实的信息，请向前台确认。未安排任何服务。');
+ const saved=await saveBotMessageIfOwned(c.id,simplify(reply),{preserveLocale:true});
  if(!saved)return res.status(409).json({success:false,error:'Conversation ownership changed'});
  notify(c.id,saved);
  return send(reply,{conversationId:c.id,intent:valid.length?'HOTEL_FAQ':'HOTEL_UNKNOWN',faqCodes:valid.map(x=>x.faqCode)});
+}
+
+// A desk message may only append to this visitor's existing live hotel thread.
+// Lock the same row that staff use for acceptance/closure, then publish after commit.
+export async function hotelHumanChat({req,res,db,notify}){
+ const {sessionId,message}=req.body;
+ const text=typeof message==='string'?message.trim():'';
+ if(typeof sessionId!=='string'||!/^(visitor|tester)_[a-f0-9]{32}$/.test(sessionId)||!text||text.length>400)
+  return res.status(400).json({success:false});
+ if(privateText(text))return res.status(422).json({success:false,error:'PRIVACY'});
+ const saved=await db.$transaction(async tx=>{
+  const region=await tx.region.findFirst({where:{id:DESK,isActive:true,tenantId:HOTEL,tenant:{code:HOTEL,isActive:true,industry:'hotel'}},select:{settings:true}});
+  if(region?.settings?.bagong!==true)return null;
+  const owner={regionId:DESK,source:'WEB',sourceUserId:sessionId};
+  const where={...owner,customer:owner,status:{in:['WAITING','ASSIGNED']}};
+  const thread=await tx.conversation.findFirst({where,orderBy:{createdAt:'desc'},select:{id:true}});
+  if(!thread)return null;
+  const {id}=thread;
+  const locked=await tx.conversation.updateMany({where:{id,...where},data:{lastMessageAt:new Date(),messageCount:{increment:1}}});
+  if(locked.count!==1)return null;
+  const c=await tx.conversation.findUniqueOrThrow({where:{id},select:{status:true,assignedAgentId:true}});
+  const row=await tx.message.create({data:{conversationId:id,senderType:'CUSTOMER',contentType:'TEXT',content:text}});
+  return {row,...c};
+ });
+ if(!saved)return res.status(409).json({success:false,error:'NOT_IN_QUEUE'});
+ const {row,status,assignedAgentId}=saved;
+ notify(row.conversationId,row,assignedAgentId);
+ return res.json({success:true,messageId:row.id,conversationId:row.conversationId,status});
 }

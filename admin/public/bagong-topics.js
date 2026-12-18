@@ -265,6 +265,10 @@
  }
 ];
 const sensitive=/\b(?=[a-z0-9]{7,}\b)(?:[a-z]*\d){3}[a-z0-9]*\b|证件|證件|身[份分][证證]|护照|護照|passport|\bID\b|[0-9]{5}|(?:\d[\s._-]*){6}|@/iu;
+function privateText(text){
+ const filtered=text.normalize('NFKC').replace(/\p{Cf}/gu,'');
+ return sensitive.test(filtered) || /证件|證件|身[份分][证證]|[护護]照|passport|(?:\d\D{0,3}){6}/iu.test(filtered.replace(/[\s._-]/g,''));
+}
 function detectLanguage(q,previous='zh'){
  const clean=String(q).normalize('NFKC').trim();
  const noNames=clean.replace(/巴公房子|黎[黃黄]陂路|大智路|武[汉漢]|咸安坊/g,'');
@@ -276,7 +280,7 @@ function detectLanguage(q,previous='zh'){
 function classify(raw) {
  const q=String(raw||'').normalize('NFKC').trim().slice(0,500);
  const lang=detectLanguage(q);
- if(sensitive.test(q))return {lang,kind:'privacy',ids:[]};
+ if(privateText(q))return {lang,kind:'privacy',ids:[]};
  if(/转人工|轉人工|真人|人工客服|转前台|轉前台|联系前台|聯絡前台|找前台|前台服务|前台服務|^前台$|投诉|投訴|front desk|receptionist|human|speak to|talk to|complaint|contact reception|connect me|找人工|前臺|轉櫃台|转接前台|转接人工|live agent|real person|^agent$|找客服|聯繫客服|联系客服|客服人員|前台人工|speak with|talk with/i.test(q))return {lang,kind:'transfer',ids:[]};
  const key=text=>text.normalize('NFKC').trim().toLowerCase().replace(/[?!.。]+$/u,'');
  const exact=records.find(r=>[r.qzh,r.qen].some(v=>key(v)===key(q)));
@@ -287,7 +291,7 @@ function classify(raw) {
 
 const starters=['checkin','breakfast','facilities','metro','history'];
 const question=(id,lang)=>records.find(x=>x.id===id)?.['q'+lang];
-window.bagongQuestions={detectLanguage,question,initial:lang=>starters.map(id=>question(id,lang))};
+window.bagongQuestions={privateText,detectLanguage,question,initial:lang=>starters.map(id=>question(id,lang))};
 window.bagongTopic=(q,preferred)=>{
  const {lang,kind,ids}=classify(q);
  const out=preferred||lang;

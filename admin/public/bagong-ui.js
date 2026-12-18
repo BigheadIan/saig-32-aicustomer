@@ -103,7 +103,7 @@
     input.placeholder=choose('输入问题…','Ask a question…');input.setAttribute('aria-label',input.placeholder);
     $('.timux-send-button').setAttribute('aria-label',choose('发送','Send'));
     const hint=$('.timux-voice-hint');
-    if(hint)hint.textContent=choose('仅发送问题主题 · 电话图标呼叫真人客服','Only the topic is sent · Phone calls a live agent');
+    if(hint)hint.textContent=choose('智能问答只发送主题 · 转人工后发送原文','FAQ: topic only · Live chat: full message');
     const phone=$('.timux-phone-button');
     if(phone){phone.title=choose('呼叫住客客服','Call a live agent');phone.setAttribute('aria-label',phone.title)}
     const desk=$('.timux-bagong-desk');

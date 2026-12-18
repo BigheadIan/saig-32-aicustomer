@@ -28,6 +28,8 @@ for(const c of questions){
  const r=records.find(x=>x.id===key);assert.equal(topic(c.question),r['q'+lang]);
  assert.match(r[lang],new RegExp(c.expect,'is'));
 }
+for (const probe of ['护 照', '證件', 'passport', '１２３４５６７８９', '身\u200b份证'])assert(context.window.bagongQuestions.privateText(probe));
+assert.equal(context.window.bagongQuestions.privateText('The reading light flickers.'),false);
 assert.equal(topic('passport ID-BLOCK-TEST'),'No ID');
 assert.equal(topic('transfer to a human'),'human agent');
 console.log('PASS: 88 canonical, 20 paraphrases, source labels, privacy, human intent');
