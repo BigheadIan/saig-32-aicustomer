@@ -28,7 +28,7 @@ body:has(#panel:not([hidden])) main{margin-right:470px}
 #panel{inset:0;width:100%;height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top)}body:has(#panel:not([hidden])){overflow:hidden}#launch{right:14px}}
 </style></head>
 <body><header><div class="wrap">
- <div class="brand"><small>汉口　/　BAGONG HOUSE</small><a href="/bagong.html?v=3" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
+ <div class="brand"><small>汉口　/　BAGONG HOUSE</small><a href="/bagong.html?v=5" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
  <h1>巴公房子 · 住客问答　<span>Guest questions &amp; answers</span></h1>
  <p>点选问题在客服中试问。问答根据公开资料整理，并非酒店官方问答。住宿须知为自拟示例，非酒店正式政策。请勿填写证件资料。</p>
  <p>Select a question to try it in chat. This is an independent guide, not an official hotel FAQ. Stay policies are examples. Do not share ID details.</p>
@@ -48,7 +48,7 @@ let rows=[],active=location.hash==='#gov'?'gov':'all',ready=false,queued=null,tr
 const post=data=>frame.contentWindow.postMessage(data,location.origin);
 function show(item=null){
  trigger=document.activeElement;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');
- if(!frame.hasAttribute('src'))frame.src='/bagong.html?v=3';
+ if(!frame.hasAttribute('src'))frame.src='/bagong.html?v=5';
  if(item){if(ready)post(item);else queued=item}
  $('#hide').focus({preventScroll:true});
 }

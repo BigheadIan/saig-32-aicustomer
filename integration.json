@@ -1,7 +1,7 @@
 {
   "admin/public/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "c0c289fce82b55d6f22ecf687dd92d45e252fd453fe1fc2d283fc205b5f57f7c",
+    "result": "61e54e215aaacea424fc11d06adff0836ad0a6ceb1d70fb8ed6b1f4983a56a21",
     "edits": [
       [
         3664,
@@ -56,7 +56,7 @@
       [
         88612,
         88612,
-        "    if (config.tenantCode === 'cs_bagong') {\n      if (config.humanVoiceEnabled) return startHumanVoice();\n      return addMessage('网页通话未启用 / Web calls unavailable', 'assistant');\n    }\n"
+        "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          var topic=window.bagongTopic(text,lang);\n          if(!topic||window.bagongQuestions.wantsHuman(topic))return;\n          addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:topic})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          if(result.intent==='HOTEL_FAQ')window.BagongUI.answer(el,result);\n          return result.reply;\n        }\n      });\n    }\n"
       ],
       [
         94534,
@@ -96,7 +96,7 @@
       [
         110003,
         110003,
-        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode);\n      }\n"
+        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
       ],
       [
         111164,
@@ -131,12 +131,17 @@
       [
         130303,
         130303,
-        "      if (config.tenantCode === 'cs_bagong') phoneButton.title = '呼叫住客客服 / Call guest services';\n"
+        "      if (config.tenantCode === 'cs_bagong') phoneButton.title = 'AI 语音问答 / AI voice chat';\n"
       ],
       [
         130440,
         130440,
         "    if (config.tenantCode === 'cs_bagong') {\n      var desk = document.createElement('button');\n      desk.type = 'button'; desk.textContent = '人工客服 / Live agent'; desk.className = 'timux-bagong-desk';\n      desk.style.cssText='border:none;border-radius:10px;color:white;background:#803c30;font-size:12px;cursor:pointer;padding:9px;white-space:nowrap';\n      desk.onclick = function() { if (!isTransferred && !sendButton.disabled) { messageInput.value=isEnglishUi()?'Live agent':'转人工'; sendMessage(); } };\n      inputArea.appendChild(desk);\n    }\n"
+      ],
+      [
+        141757,
+        141757,
+        "    if (config.tenantCode==='cs_bagong' && window.BagongVoice?.active())return;\n"
       ],
       [
         141802,
@@ -907,7 +912,7 @@
   },
   "backend/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "c0c289fce82b55d6f22ecf687dd92d45e252fd453fe1fc2d283fc205b5f57f7c",
+    "result": "61e54e215aaacea424fc11d06adff0836ad0a6ceb1d70fb8ed6b1f4983a56a21",
     "edits": [
       [
         3664,
@@ -962,7 +967,7 @@
       [
         88612,
         88612,
-        "    if (config.tenantCode === 'cs_bagong') {\n      if (config.humanVoiceEnabled) return startHumanVoice();\n      return addMessage('网页通话未启用 / Web calls unavailable', 'assistant');\n    }\n"
+        "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          var topic=window.bagongTopic(text,lang);\n          if(!topic||window.bagongQuestions.wantsHuman(topic))return;\n          addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:topic})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          if(result.intent==='HOTEL_FAQ')window.BagongUI.answer(el,result);\n          return result.reply;\n        }\n      });\n    }\n"
       ],
       [
         94534,
@@ -1002,7 +1007,7 @@
       [
         110003,
         110003,
-        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode);\n      }\n"
+        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
       ],
       [
         111164,
@@ -1037,12 +1042,17 @@
       [
         130303,
         130303,
-        "      if (config.tenantCode === 'cs_bagong') phoneButton.title = '呼叫住客客服 / Call guest services';\n"
+        "      if (config.tenantCode === 'cs_bagong') phoneButton.title = 'AI 语音问答 / AI voice chat';\n"
       ],
       [
         130440,
         130440,
         "    if (config.tenantCode === 'cs_bagong') {\n      var desk = document.createElement('button');\n      desk.type = 'button'; desk.textContent = '人工客服 / Live agent'; desk.className = 'timux-bagong-desk';\n      desk.style.cssText='border:none;border-radius:10px;color:white;background:#803c30;font-size:12px;cursor:pointer;padding:9px;white-space:nowrap';\n      desk.onclick = function() { if (!isTransferred && !sendButton.disabled) { messageInput.value=isEnglishUi()?'Live agent':'转人工'; sendMessage(); } };\n      inputArea.appendChild(desk);\n    }\n"
+      ],
+      [
+        141757,
+        141757,
+        "    if (config.tenantCode==='cs_bagong' && window.BagongVoice?.active())return;\n"
       ],
       [
         141802,

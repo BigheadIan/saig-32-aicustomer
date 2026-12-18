@@ -33,13 +33,27 @@ nav button{font-size:12px;color:#fffbf1;border:none;background:none;border-radiu
 .readAloud{display:block;border:0;margin-top:6px;padding:4px 0;background:none;color:#743128;font-weight:600;font-size:13px}
 @media(max-width:380px){h1 span{display:none}#guest .timux-bagong-desk{min-width:74px;padding:4px!important}#guest .timux-chat-input{font-size:14px!important}}
 @media(max-height:560px){header{display:block;padding-block:5px}header small,header svg{display:none}nav{top:2px}nav button{min-height:24px}h1{font-size:18px}}
+body[data-voice] #guest :is(.timux-chat-input-container,.timux-voice-hint,.timux-suggested-questions,.readAloud){display:none!important}
+#voicePanel{padding:12px 15px max(14px,env(safe-area-inset-bottom));background:#f7efe4;color:#432d28;border-top:1px solid #e0d4c5}
+#voicePanel strong{display:flex;align-items:center;gap:8px;font-size:15px}
+#voicePanel strong:before{content:"";width:9px;height:9px;border-radius:50%;background:#a06d3a}
+#voicePanel[data-state=listening] strong:before{background:#167560;box-shadow:0 0 0 4px #16756020}
+#voicePanel p{margin:5px 0 12px;font-size:13px;line-height:1.4;min-height:20px}
+#voicePanel div{display:flex;gap:8px}
+#voicePanel button{flex:1;min-height:44px;border:1px solid #a8806e;background:#fffaf5;color:#6b3227;border-radius:13px;padding:6px 3px;font:600 14px system-ui;cursor:pointer}
+#voicePanel button:last-child{background:#8a3026;color:#fff;border-color:#8a3026}
+#voicePanel button:disabled{opacity:.55}
 </style></head><body>
 <main><header><nav aria-label="回复语言 / Reply language"><button id="auto" data-mode-choice="auto">自动</button><button data-mode-choice="zh">中文</button><button data-mode-choice="en">EN</button></nav><small>汉口　/　HANKOU · WUHAN</small><h1>巴公房子 <span>Bagong House</span></h1>
 <svg viewBox="0 0 120 96" fill="none" stroke="#f8d7a4" stroke-width="1.2" aria-hidden="true"><defs><g id="arch"><path d="M0 32V12a10 10 0 0 1 20 0v20M4 32V12a6 6 0 0 1 12 0v20M4 13h12M10 13v19"/></g></defs><path d="M4 96V48h116M0 44h120M20 44V28h85v16M35 28Q37 10 60 8q24 3 26 20M60 8V0M0 82h120M0 86h120M29 28v16m16-16v16m16-16v16m16-16v16m16-16v16"/><use href="#arch" x="10" y="50"/><use href="#arch" x="38" y="50"/><use href="#arch" x="66" y="50"/><use href="#arch" x="94" y="50"/></svg>
 </header>
 <aside id="policy"></aside>
-<section id="guest" aria-label="住客问答 / Guest chat"><p id="loading">正在连接 / Connecting…</p><div id="notice" role="status"></div></section></main>
+<section id="guest" aria-label="住客问答 / Guest chat"><p id="loading">正在连接 / Connecting…</p><div id="notice" role="status"></div></section>
+<div id="voicePanel" hidden><strong id="voiceName"></strong><p id="voiceStatus" role="status" aria-live="polite"></p><div>
+<button type="button" id="voiceMic"></button><button type="button" id="voiceHuman"></button><button type="button" id="voiceEnd"></button>
+</div></div></main>
 <script type="module">import {localize} from '/bagong-locale.js?v=3';localize();</script>
-<script src="/bagong-topics.js?v=32r3"></script>
-<script src="/bagong-ui.js?v=32r3"></script>
-<script src="/api/widget.js?v=bagong32r3" data-tenant="cs_bagong" data-standalone="true"></script></body></html>
+<script src="/bagong-topics.js?v=32r5"></script>
+<script src="/bagong-voice.js?v=32r5"></script>
+<script src="/bagong-ui.js?v=32r5"></script>
+<script src="/api/widget.js?v=bagong32r5" data-tenant="cs_bagong" data-standalone="true"></script></body></html>

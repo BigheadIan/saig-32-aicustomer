@@ -9,7 +9,7 @@ js=src[src.index('const sensitive='):src.index('// Read only public fields')].re
 out='(()=>{const records='+json.dumps(rows,ensure_ascii=False,indent=1)+';\n'+js+"""
 const starters=['checkin','breakfast','facilities','metro','history'];
 const question=(id,lang)=>records.find(x=>x.id===id)?.['q'+lang];
-window.bagongQuestions={privateText,detectLanguage,question,initial:lang=>starters.map(id=>question(id,lang))};
+window.bagongQuestions={privateText,wantsHuman,detectLanguage,question,initial:lang=>starters.map(id=>question(id,lang))};
 window.bagongTopic=(q,preferred)=>{
  const {lang,kind,ids}=classify(q);
  const out=preferred||lang;

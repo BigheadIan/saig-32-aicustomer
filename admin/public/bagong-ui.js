@@ -2,16 +2,15 @@
   const topics=window.bagongQuestions;
   const $=s=>document.querySelector(s);
   const choose=(zh,en)=>lang==='en'?en:zh;
-  const synth=window.speechSynthesis;
+  const voice=window.BagongVoice;
   let lang=/^en\b/i.test(navigator.language)?'en':'zh',mode='auto',auto=lang;
   let config,root,refresh,busy,current=null,latest=null,guide=null,ready=false;
   const embedded=parent!==window;
   const locale=()=>lang==='en'?'en':'zh-Hans';
-  const pickVoice=code=>synth?.getVoices().find(v=>v.localService===true && v.lang?.toLowerCase().startsWith(code));
   const note=t=>{const el=$('#notice');el.textContent=t;clearTimeout(note.timer);note.timer=setTimeout(()=>el.textContent='',5000)};
   function stopReading(){
     if(!current)return;
-    const old=current;current=null;old.button.textContent=old.label;synth.cancel();
+    const old=current;current=null;old.button.textContent=old.label;voice.silence();
   }
   function addReader(el,text,code){
     const btn=document.createElement('button');
@@ -22,21 +21,14 @@
       const stop=current?.button===btn;
       stopReading();
       if(stop)return;
-      const voice=pickVoice(code);
-      if(!voice||!window.SpeechSynthesisUtterance){
-        note(code==='en'?'No on-device English voice is available.':'当前浏览器没有可用的本地中文语音。');return;
-      }
-      const line=text.split(/\n|https?:\/\//)[0];
-      const utter=new SpeechSynthesisUtterance(line);
-      utter.lang=voice.lang;utter.voice=voice;
-      current={button:btn,label,utter};
+      if(voice.active())return;
+      current={button:btn,label};
       btn.textContent=code==='en'?'■ Stop':'■ 停止';
-      utter.onend=utter.onerror=e=>{
-        if(current?.utter!==utter)return;
+      voice.read(text,code).then(success=>{
+        if(current?.button!==btn)return;
         current=null;btn.textContent=label;
-        if(e.type==='error')note(code==='en'?'Playback failed on this device.':'此装置无法播放。');
-      };
-      synth.speak(utter);
+        if(!success)note(code==='en'?'English audio unavailable. Check your sound settings or try another browser.':'无法朗读，请检查声音设置或更换浏览器。');
+      });
     };
     el.append(btn);
   }
@@ -91,7 +83,7 @@
     document.querySelectorAll('[data-mode-choice]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.modeChoice)));
     $('#auto').textContent=choose('自动','Auto');
     $('#auto').title=choose('跟随提问语言','Match the question language');
-    $('#policy').textContent=choose('住宿须知为自拟示例。人工和通话联系本站客服，非酒店前台。请勿提供证件资料。','Sample stay policies. Live chat and calls reach guest support, not hotel reception. Do not share ID details.');
+    $('#policy').textContent=choose('住宿须知为示例。电话先由 AI 问答，转人工联系本站客服，非酒店前台。浏览器可能在线识别语音，请勿提供证件资料。','Sample stay policies. Calls start with AI. Live agents are guest support, not hotel reception. Your browser may process speech online. Never share ID details.');
     if(!root)return;
     config.responseLanguage=lang==='en'?'en-US':'zh-CN';
     config.greeting=choose('您好，想了解入住安排，还是这栋楼的故事？','Welcome! Ask me about your stay or the history of Bagong House.');
@@ -105,14 +97,14 @@
     const hint=$('.timux-voice-hint');
     if(hint)hint.textContent=choose('智能问答只发送主题 · 转人工后发送原文','FAQ: topic only · Live chat: full message');
     const phone=$('.timux-phone-button');
-    if(phone){phone.title=choose('呼叫住客客服','Call a live agent');phone.setAttribute('aria-label',phone.title)}
+    if(phone){phone.title=choose('AI 语音问答','AI voice chat');phone.setAttribute('aria-label',phone.title)}
     const desk=$('.timux-bagong-desk');
     desk.textContent=choose('人工客服\nLive agent','Live agent');
     desk.setAttribute('aria-label',choose('人工客服 / Live agent','Live agent'));
   }
   function select(choice){
     mode=choice;lang=mode==='auto'?auto:mode;
-    stopReading();paint();translateLatest();
+    stopReading();paint();if(voice.active())voice.changeLanguage();else translateLatest();
   }
   function onQuestion(q){
     stopReading();
@@ -135,7 +127,7 @@
   window.addEventListener('message',e=>{
     if(!embedded||e.origin!==location.origin||e.source!==parent||!ready)return;
     const {type,id,language}=e.data||{};
-    if(type==='bagong:minimize'){stopReading();return}
+    if(type==='bagong:minimize'){voice.close();stopReading();return}
     if(type!=='bagong:ask'||!['en','zh'].includes(language))return;
     const q=topics.question(id,language);
     if(!q)return;

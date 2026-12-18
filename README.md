@@ -4,7 +4,7 @@
 
 - [手机住客入口](https://ai-customer-service.timux.site/bagong.html) · [客服登入](https://ai-customer-service.timux.site/login?tenant=cs_bagong)
 - 入住、设施、周边、交通及建筑史共 44 个主题（88 条回答），中文及英文各一份。历史回答附原始资料链接。住宿须知为自拟示例，不代表酒店政策，亦不提供订房或实时库存。
-- 在线时点「人工客服 / Live agent」请求接待，或点电话图标发起浏览器通话。需要客服登录、上班并接取。不拨打市话，不代表酒店前台。离线不会承诺回拨。
+- 电话默认进入自动语音问答。「人工客服 / Live agent」在文字模式请求在线接待，在语音模式请求真人通话。真人服务需要客服登录、上线并接取。不拨打市话，不代表酒店前台。离线不会承诺回拨。
 - 请勿填写或口述证件资料。自动问答仅发送标准主题。进入人工队列后，新消息以原文发送给客服，排队和接取后均可发送。发送成功表示系统已保存，不代表客服已读。若显示“未确认送达”，请先核对再重试。
 - 一般客服使用客服接待、住客服务案件及操作说明。主管另有总览、住客资料、知识库、训练、常用回复、报表、人员管理、操作记录和测试。中英文页面均无自动演示。
 
@@ -18,7 +18,9 @@
 - [政府网站资料](https://ai-customer-service.timux.site/bagong-widget-test.html?v=3#gov)：按来源筛选整理的双语问题，非酒店发布的官方 FAQ。10 组历史回答均有武汉市政府网站的公开资料链接。
 - [问答对照与浮窗](https://ai-customer-service.timux.site/bagong-widget-test.html)：分类搜索，点击中英文问题发送到与手机端共用的聊天页。收起浮窗不会结束通话。
 - 开始时提供 5 个常用问题。自动模式跟随提问语言；右上角可固定中文或英文，切回自动即可恢复。手动选择还会切换最近的知识库回答，不翻译真人对话。
-- 「Listen / 朗读」只用设备已有语音。浏览器没有对应本地声音时会提示。电话接真人客服，不是自动语音识别、语音机器人或同声翻译。
+- 「Listen / 朗读」使用浏览器语音，优先选择自然的本地人声。点击电话前可先选「EN」或「中文」。等待“正在听”再提问；说完后自动查找知识库并朗读，播完继续听。可以暂停、切换语言或挂断。自动模式使用当前界面语言开始辨识，不是双语同时听写。
+- 实时会话采用浏览器语音识别、问题主题匹配和语音合成，按轮次进行，不是 Gemini Live。需要 HTTPS、麦克风授权和支持语音的浏览器。浏览器可能通过其在线服务处理音频。本服务的问答接口只接收问题主题，不接收录音。请勿说出证件资料。
+- 语音中明确说「转真人」「I need real person」「Can I speak to a human?」或点「转人工 / Live agent」才呼叫本站值班客服。拒绝麦克风、识别失败或未命中答案都不会自动转人工。真实酒店前台未接入。
 - 问答页读取同一服务端可展示的知识条目。酒店服务示例与公开史料分开标示。既有版本升级使用 backend/scripts/upgradeBagong.mjs，仅扩充本租户，原有记录和账号不重建。
 
 ## 内容和代码
@@ -36,4 +38,4 @@
 
 ## English
 
-Ask a question in English or Chinese. The FAQ sends only a topic. Once you enter the live chat queue, new messages go to guest support as written. A sent message is not a read receipt. Historical answers link to public sources. Stay policies are examples, not verified hotel terms. The Agent button and web calls reach the on-duty guest support team, not hotel reception. Do not send or read out any ID details. This repository contains the tenant extension and reproducible integration changes, not the private host platform.
+Ask a question in English or Chinese. The FAQ sends only a topic. Once you enter the live chat queue, new messages go to guest support as written. A sent message is not a read receipt. Historical answers link to public sources. Stay policies are examples, not verified hotel terms. For voice, select EN and tap the phone. Calls start with automated, turn-based Q&A. Your browser may process speech online. Say “I need a real person” or tap Live agent to request the on-duty guest support team, not hotel reception. Do not send or read out any ID details. This repository contains the tenant extension and reproducible integration changes, not the private host platform.

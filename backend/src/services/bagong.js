@@ -43,11 +43,26 @@ export function detectLanguage(q,previous='zh'){
  if(/[a-z]{2}/i.test(noNames))return 'en';
  return /[\u3400-\u9fff]/.test(clean)?'zh':previous;
 }
+// A reference to reception, a complaint or an ASR failure isn't consent to call.
+export function wantsHuman(raw) {
+ const q=String(raw||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[，。！？,.!?;:]/g,' ').replace(/\s+/g,' ').trim();
+ if(!q||privateText(q))return false;
+ if(/\b(no|not|never|don'?t|didn'?t|doesn'?t|wouldn'?t|can'?t|stop|cancel|without|avoid|instead of|how (do|can|would)|if i)\b/.test(q))return false;
+ const chinese=q.replace(/\s/g,'');
+ if(/不[想用必需希望要转轉叫打找]|[别別][转轉接幫帮]|取消|[无無]需|怎[么麼]|如何|假如|如果|[电電][话話][号號]|[号號][码碼]|地址/.test(chinese))return false;
+ if(/^(请|請|帮我|幫我|麻烦|麻煩)?(真人|人工|人工客服|真人客服|客服人员|客服人員|前台人工)(谢谢|謝謝)?$/.test(chinese))return true;
+ const request=/(?:转接?|轉接?|接通|联系|聯繫|聯絡|联络|想[找跟和要]|我要|需要|叫|找|让|讓)(?:我|到|给|給|一?位|一下|个|個|一个|一個|酒店|的){0,4}(?:真人(?:客服)?|人工(?:客服)?|前台|前臺|柜台|櫃台|客服(?:人员|人員)?)(?:接听|接聽|接手|接一下|服务|服務|说话|說話|通话|通話|可以吗|可以嗎|谢谢|謝謝|吧|一下|服务员|服務員|好嗎|好吗)*$/;
+ if(request.test(chinese))return true;
+ const who='(?:(?:a|an|the|your) )?(?:(?:real|live|human) )?(?:agent|person|human|representative|operator|receptionist|staff member|customer service|front desk|reception|someone real|someone from reception)';
+ const direct="(?:(?:i |we )?(?:need|want|would like)|i'?d like|can i (?:have|get)|get me|(?:connect|transfer|put|switch|pass|send|route)(?: me)?(?: through)?(?: to)?|(?:talk|speak|chat)(?:ing)? (?:to|with)|call|contact|reach)";
+ return new RegExp('(?:^|\\b)'+direct+' '+who+'(?: now| please| thanks| thank you| right now| if possible| for me| instead| about .*)*$').test(q)
+   || /^(?:please )?(?:live agent|human agent|real person|real human|human|operator|agent|receptionist|customer service)(?: please| now| thanks)?$/.test(q);
+}
 export function classify(raw) {
  const q=String(raw||'').normalize('NFKC').trim().slice(0,500);
  const lang=detectLanguage(q);
  if(privateText(q))return {lang,kind:'privacy',ids:[]};
- if(/转人工|轉人工|真人|人工客服|转前台|轉前台|联系前台|聯絡前台|找前台|前台服务|前台服務|^前台$|投诉|投訴|front desk|receptionist|human|speak to|talk to|complaint|contact reception|connect me|找人工|前臺|轉櫃台|转接前台|转接人工|live agent|real person|^agent$|找客服|聯繫客服|联系客服|客服人員|前台人工|speak with|talk with/i.test(q))return {lang,kind:'transfer',ids:[]};
+ if(wantsHuman(q))return {lang,kind:'transfer',ids:[]};
  const key=text=>text.normalize('NFKC').trim().toLowerCase().replace(/[?!.。]+$/u,'');
  const exact=records.find(r=>[r.qzh,r.qen].some(v=>key(v)===key(q)));
  const ids=exact?[exact.id]:records.filter(r=>new RegExp(r.pattern,'iu').test(q)).map(x=>x.id);
