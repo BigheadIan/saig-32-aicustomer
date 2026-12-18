@@ -250,7 +250,7 @@
   },
   "admin/src/pages/AgentWorkbench.jsx": {
     "base": "8386be49ebb53059baf20fdccf6a691882999cca6c204de4388d098ee041ccea",
-    "result": "acf3e13d65ef7cac38694b2afe71f2bfe313ffbf7dd7ae82271cbb9de5d3c84b",
+    "result": "16a50bfd81f548ca2c81b62d3e7af5a20aaeb38baea299150bb3075f7fecede7",
     "edits": [
       [
         2446,
@@ -258,9 +258,19 @@
         "  const bagongDesk=user?.workspace?.tenantId==='cs_bagong' || user?.regionId==='cs_bagong_desk';\n"
       ],
       [
+        3797,
+        3797,
+        "  const suggestionRequest = useRef(0);\n  const [suggestionNotice, setSuggestionNotice] = useState('');\n  const guestMessageId = bagongDesk && selectedConversation\n    ? [...messages].reverse().find(m => m.senderType === 'CUSTOMER' && m.conversationId === selectedConversation.id)?.id\n    : null;\n"
+      ],
+      [
         8259,
         8259,
         ".message.id"
+      ],
+      [
+        8849,
+        8849,
+        "!bagongDesk && "
       ],
       [
         11505,
@@ -268,9 +278,39 @@
         "bagongDesk && response.data.data.isDefault ? '您好，我是客服'+(user?.name||'')+'，很高兴为您服务！' : "
       ],
       [
+        12388,
+        12388,
+        "if (!bagongDesk) "
+      ],
+      [
         13002,
         13002,
-        "\n  // Reconcile missed hotel messages on reconnect and while the desk stays open.\n  useEffect(() => {\n    const id=selectedConversation?.id;\n    if(!bagongDesk || !id)return;\n    let cancelled=false,checking=false;\n    const sync=async()=>{\n      if(checking)return;\n      checking=true;\n      try {\n        const {data}=await api.get('/agent/conversation/'+id+'/messages?sort=desc&limit=20');\n        if(cancelled || selectedConversationRef.current?.id!==id || !data.success)return;\n        setMessages(prev=>{\n          const added=(data.data||[]).filter(row=>!prev.some(old=>old.id===row.id));\n          if(!added.length)return prev;\n          return [...prev,...added].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));\n        });\n      } catch { /* the next interval retries */ } finally {checking=false}\n    };\n    const timer=setInterval(sync,8000);\n    const off=onConnectionChange(connected=>{if(connected)sync()});\n    return ()=>{cancelled=true;clearInterval(timer);off()};\n  },[bagongDesk,selectedConversation?.id]);\n"
+        "\n  // One trigger for a new selection, a socket event or a missed-message backfill.\n  useEffect(() => {\n    if (!bagongDesk) return;\n    if (selectedConversation?.id) fetchSuggestedReply(selectedConversation.id);\n    return () => { suggestionRequest.current += 1; };\n  }, [bagongDesk, selectedConversation?.id, guestMessageId]);\n\n  // Reconcile missed hotel messages on reconnect and while the desk stays open.\n  useEffect(() => {\n    const id=selectedConversation?.id;\n    if(!bagongDesk || !id)return;\n    let cancelled=false,checking=false;\n    const sync=async()=>{\n      if(checking)return;\n      checking=true;\n      try {\n        const {data}=await api.get('/agent/conversation/'+id+'/messages?sort=desc&limit=20');\n        if(cancelled || selectedConversationRef.current?.id!==id || !data.success)return;\n        setMessages(prev=>{\n          const added=(data.data||[]).filter(row=>!prev.some(old=>old.id===row.id));\n          if(!added.length)return prev;\n          return [...prev,...added].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));\n        });\n      } catch { /* the next interval retries */ } finally {checking=false}\n    };\n    const timer=setInterval(sync,8000);\n    const off=onConnectionChange(connected=>{if(connected)sync()});\n    return ()=>{cancelled=true;clearInterval(timer);off()};\n  },[bagongDesk,selectedConversation?.id]);\n"
+      ],
+      [
+        22183,
+        22183,
+        "    const request = ++suggestionRequest.current;\n    const current = () => request === suggestionRequest.current && selectedConversationRef.current?.id === conversationId;\n"
+      ],
+      [
+        22215,
+        22215,
+        "    setSuggestionNotice('');\n"
+      ],
+      [
+        22359,
+        22466,
+        "!current()) return;\n      const result = response.data.data;\n      if (response.data.success && result?.suggestedReply) {\n        setSuggestedReply({ ...result, conversationId });\n      } else if (bagongDesk) {\n        setSuggestionNotice(result?.reason === 'restricted' ? '此消息不适合自动推荐，请由客服处理。'\n          : result?.reason === 'waiting' ? '等待住客提问。' : '暂时没有可用建议，请重新查询。'"
+      ],
+      [
+        22505,
+        22560,
+        "if (current() && bagongDesk) setSuggestionNotice(error.response?.status === 403\n        ? '请先接取这段对话，再查询建议。' : '暂时无法读取知识库，请重新查询。'"
+      ],
+      [
+        22585,
+        22585,
+        "if (current()) "
       ],
       [
         38570,
@@ -278,9 +318,34 @@
         "data-verbatim={msg.senderType==='CUSTOMER'?true:undefined} "
       ],
       [
+        60213,
+        60227,
+        "{bagongDesk ? '推荐回复 · 知识库' : 'AI 推薦回覆'}</span>\n                    {bagongDesk && suggestedReply?.kind === 'welcome' && <span className=\"text-xs text-gray-600\">接待用语</span>}\n                    {bagongDesk && suggestedReply?.kind === 'clarify' && <span className=\"text-xs text-amber-800\">未匹配 · 询问详情</span>}"
+      ],
+      [
+        61088,
+        61092,
+        "{bagongDesk ? '重新查询' : '重新產生'}"
+      ],
+      [
+        61263,
+        61269,
+        "{bagongDesk ? '正在查找知识库…' : '生成中...'}"
+      ],
+      [
+        62762,
+        62776,
+        "600\" role=\"status\">{bagongDesk ? suggestionNotice || '等待住客提问。' : '等待客戶訊息...'}"
+      ],
+      [
         77595,
         77595,
         "data-verbatim={msg.senderType==='CUSTOMER'?true:undefined} "
+      ],
+      [
+        89018,
+        89033,
+        "{bagongDesk ? '点击选用这条回答' : <>相關度: {faq.score}</>"
       ]
     ]
   },
@@ -323,6 +388,27 @@
         26365,
         26368,
         "{workspace?.kind==='hotel'?'待審（初版示例另列於住客指南）':'待審核'}"
+      ]
+    ]
+  },
+  "admin/src/pages/Reports.jsx": {
+    "base": "9ea70b088e266222229ae8cc33e25f529a9506c906bcfe02916ed5fdb549dd09",
+    "result": "002d73a27b8d7310edaa1cc06c1a647b030bf000ef2bb77c905594a1bdbc8b08",
+    "edits": [
+      [
+        1735,
+        1922,
+        "hotel = user?.regionId === 'cs_bagong_desk' || user?.workspace?.tenantId === 'cs_bagong';\n  function recentDays(days) {\n    const now = Date.now() + (hotel ? 8 * 3600000 : 0);\n    const date = n => new Date(now - n * 86400000).toISOString().slice(0, 10);\n    return { startDate: date(hotel ? days-1 : days), endDate: date(0) };\n  }\n  const [dateRange, setDateRange] = useState(() => recentDays(30)"
+      ],
+      [
+        6551,
+        6551,
+        "        {hotel && !isSettings && <p className=\"text-sm text-slate-600\">\n          按北京时间统计，包含截止当天。对话统计默认排除标为测试人员的记录。报表中的结案指对话结束，不等于创建住客服务案件。\n        </p>}\n"
+      ],
+      [
+        10120,
+        10326,
+        "recentDays(days)"
       ]
     ]
   },
@@ -443,17 +529,22 @@
   },
   "backend/src/routes/agent.js": {
     "base": "887b1df533e8126fb4d03b934977c9be580fd043526c2291276b27d4a0302325",
-    "result": "1fe54d6269d490f9a653912b1c47cdcd56ebb6a3f1b30998880ca5288df2901e",
+    "result": "8c3a92953dde552e44f723d165937ab3effcf68389cdb6837a24b03967bc14a8",
     "edits": [
+      [
+        627,
+        627,
+        "import { DESK as BAGONG_DESK, deskSuggestion } from '../services/bagong.js';\n"
+      ],
       [
         2464,
         2464,
         "user.regionId==='cs_bagong_desk'?'cs_bagong':"
       ],
       [
-        52985,
-        52985,
-        "  if(req.user.regionId==='cs_bagong_desk')return res.json({success:true,data:null});\n"
+        53752,
+        53752,
+        "    if (conversation.regionId === BAGONG_DESK || regionId === BAGONG_DESK) {\n      res.set('Cache-Control','private, no-store');\n      if (conversation.regionId !== BAGONG_DESK || regionId !== BAGONG_DESK ||\n          !(role === ROLES.REGION_ADMIN || role === ROLES.SUPER_ADMIN ||\n            (role === ROLES.AGENT && conversation.assignedAgentId === userId))) {\n        return res.status(403).json({success:false,error:'Forbidden'});\n      }\n      const data=await deskSuggestion(prisma,conversationId);\n      if(data.reason==='unavailable')return res.status(503).json({success:false,error:'GuideUnavailable'});\n      return res.json({success:true,data});\n    }\n\n"
       ]
     ]
   },
@@ -486,6 +577,252 @@
         796,
         796,
         "if(user.regionId==='cs_bagong_desk')where.regionId=user.regionId;\n      else "
+      ]
+    ]
+  },
+  "backend/src/routes/reports.js": {
+    "base": "5022697e14466f2dfd6740cc591cc1c8c21603cbc26e11b7b7383a43660396c2",
+    "result": "f0b82dc7b15ac677a3e9633eb888b56548743c1fff8523e7c0c923b770bd1360",
+    "edits": [
+      [
+        499,
+        499,
+        "\n// Bagong dates refer to calendar days in Wuhan. Keep other tenants' existing\n// timestamp semantics. The SQL suffix is a fixed constant, never user input.\nfunction reportWindow(req, wholeUtcDay=false) {\n  const {startDate,endDate}=req.query;\n  const hotel=req.user.regionId==='cs_bagong_desk';\n  const zone=hotel?'+08:00':'Z';\n  const end=endDate ? new Date(hotel||wholeUtcDay ? endDate+'T23:59:59.999'+zone : endDate) : new Date();\n  const start=startDate ? new Date(hotel||wholeUtcDay ? startDate+'T00:00:00.000'+zone : startDate)\n    : new Date(end.getTime()-30*86400000);\n  const label=d=>new Date(d.getTime()+(hotel?28800000:0)).toISOString().slice(0,10);\n  return {start,end,hotel,dayShift:hotel?\" + INTERVAL '8 hours'\":'',period:{start:label(start),end:label(end)}};\n}\n"
+      ],
+      [
+        1336,
+        1356,
+        ""
+      ],
+      [
+        1429,
+        1590,
+        "{ start, end, period, dayShift, hotel } = reportWindow(req"
+      ],
+      [
+        1897,
+        1897,
+        "hotel || "
+      ],
+      [
+        4213,
+        4213,
+        "${dayShift}"
+      ],
+      [
+        4622,
+        4622,
+        "${dayShift}"
+      ],
+      [
+        4887,
+        4887,
+        "\n      if (hotel) {\n        // Count by message time, including replies to threads started earlier.\n        const byDate = new Map(trend.map(row=>[row.date,row]));\n        const counts = await prisma.$queryRawUnsafe(`\n          SELECT DATE(m.\"createdAt\" + INTERVAL '8 hours') AS day, COUNT(*)::int AS n\n          FROM \"Message\" m JOIN \"Conversation\" c ON c.id=m.\"conversationId\"\n          WHERE c.\"regionId\"=$3 AND m.\"createdAt\" >= $1 AND m.\"createdAt\" <= $2\n            ${testerConditionSql(req.query)}\n          GROUP BY 1`,start,end,regionId);\n        for (const row of counts) {\n          const date=row.day.toISOString().slice(0,10);\n          const current=byDate.get(date)||{date,conversations:0,transfers:0};\n          byDate.set(date,{...current,messages:row.n});\n        }\n        trend=[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));\n      }\n"
+      ],
+      [
+        7612,
+        7725,
+        ""
+      ],
+      [
+        10421,
+        10441,
+        ""
+      ],
+      [
+        10492,
+        10653,
+        "{ start, end, period } = reportWindow(req"
+      ],
+      [
+        12709,
+        12822,
+        ""
+      ],
+      [
+        30870,
+        30890,
+        ""
+      ],
+      [
+        30954,
+        31141,
+        "{ start, end, period, dayShift } = reportWindow(req, true"
+      ],
+      [
+        31877,
+        31877,
+        "${dayShift}"
+      ],
+      [
+        32441,
+        32441,
+        "${dayShift}"
+      ],
+      [
+        32978,
+        33062,
+        ""
+      ],
+      [
+        33483,
+        33503,
+        ""
+      ],
+      [
+        33567,
+        33754,
+        "{ start, end, period } = reportWindow(req, true"
+      ],
+      [
+        35602,
+        35686,
+        ""
+      ],
+      [
+        36081,
+        36101,
+        ""
+      ],
+      [
+        36174,
+        36361,
+        "{ start, end, period, dayShift } = reportWindow(req, true"
+      ],
+      [
+        37115,
+        37115,
+        "${dayShift}"
+      ],
+      [
+        37416,
+        37441,
+        "${dayShift}) = DATE(c.\"botHandoffAt\"${dayShift}"
+      ],
+      [
+        37668,
+        37694,
+        "${dayShift}) != DATE(c.\"botHandoffAt\"${dayShift}"
+      ],
+      [
+        37920,
+        37945,
+        "${dayShift}) = DATE(c.\"botHandoffAt\"${dayShift}"
+      ],
+      [
+        38171,
+        38197,
+        "${dayShift}) != DATE(c.\"botHandoffAt\"${dayShift}"
+      ],
+      [
+        38591,
+        38591,
+        "${dayShift}"
+      ],
+      [
+        39366,
+        39450,
+        ""
+      ],
+      [
+        39886,
+        39906,
+        ""
+      ],
+      [
+        39979,
+        40166,
+        "{ start, end, period, dayShift } = reportWindow(req, true"
+      ],
+      [
+        40951,
+        40951,
+        "${dayShift}"
+      ],
+      [
+        43256,
+        43340,
+        ""
+      ],
+      [
+        43761,
+        43781,
+        ""
+      ],
+      [
+        43854,
+        44041,
+        "{ start, end, period, dayShift } = reportWindow(req, true"
+      ],
+      [
+        44578,
+        44578,
+        "${dayShift}"
+      ],
+      [
+        44966,
+        44966,
+        "${dayShift}"
+      ],
+      [
+        45179,
+        45179,
+        "${dayShift}"
+      ],
+      [
+        45715,
+        45715,
+        "${dayShift}"
+      ],
+      [
+        45914,
+        45914,
+        "${dayShift}"
+      ],
+      [
+        46438,
+        46438,
+        "${dayShift}"
+      ],
+      [
+        46655,
+        46655,
+        "${dayShift}"
+      ],
+      [
+        47047,
+        47047,
+        "${dayShift}"
+      ],
+      [
+        49451,
+        49535,
+        ""
+      ],
+      [
+        49917,
+        49937,
+        ""
+      ],
+      [
+        50010,
+        50197,
+        "{ start, end, period, dayShift } = reportWindow(req, true"
+      ],
+      [
+        50701,
+        50701,
+        "${dayShift}"
+      ],
+      [
+        51346,
+        51346,
+        "${dayShift}"
+      ],
+      [
+        51925,
+        52009,
+        ""
       ]
     ]
   },

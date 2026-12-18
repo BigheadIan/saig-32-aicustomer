@@ -137,3 +137,43 @@ export async function hotelHumanChat({req,res,db,notify}){
  notify(row.conversationId,row,assignedAgentId);
  return res.json({success:true,messageId:row.id,conversationId:row.conversationId,status});
 }
+
+// Desk-only lookup: use the same publication gate and references as guest chat.
+// Do not forward private messages to a model or save suggestions as messages.
+export async function deskSuggestion(db, conversationId) {
+ const region=await db.region.findFirst({
+  where:{id:DESK,tenantId:HOTEL,isActive:true,tenant:{code:HOTEL,industry:'hotel',isActive:true}},
+  select:{settings:true}
+ });
+ if(region?.settings?.bagong!==true)return {reason:'unavailable'};
+ const last=await db.message.findMany({
+  where:{conversationId,conversation:{regionId:DESK},senderType:'CUSTOMER'},
+  orderBy:[{createdAt:'desc'},{id:'desc'}],take:2,
+  select:{id:true,content:true,contentType:true}
+ });
+ // A transfer marker is not a question. Only look back within this conversation.
+ const marker='前台协助 / Reception';
+ const msg=last.find(row=>row.content!==marker);
+ if(!msg){
+  if(!last.length)return {reason:'waiting'};
+  return {messageId:last[0].id,kind:'welcome',matchedFAQs:[],
+   suggestedReply:'您好，请问有什么可以帮您？\nHello! How can I help you today?'};
+ }
+ if(msg.contentType!=='TEXT'||privateText(msg.content))return {reason:'restricted'};
+ const {lang,kind,ids}=classify(msg.content);
+ const neutral=msg.content==='其他咨询 / Other enquiry';
+ const fallback=()=>({messageId:msg.id,kind:'clarify',matchedFAQs:[],
+  suggestedReply:neutral?'请问您需要哪方面的帮助？\nWhat would you like help with?':
+    lang==='en'?'Could you tell me a little more about what you need? Please leave out any ID details.':
+    '可以再说一下您的具体需求吗？请不要发送证件信息。'});
+ if(neutral||kind!=='faq'||!ids.length)return fallback();
+ const codes=ids.map(id=>'BG-'+id+'-'+lang);
+ const rows=await db.knowledgeBase.findMany({where:{tenantId:HOTEL,status:'ACTIVE',faqCode:{in:codes}}});
+ const allowed=new Map(rows.filter(r=>published(r,region.settings.edition)).map(r=>[r.faqCode,r]));
+ const matchedFAQs=codes.map(code=>allowed.get(code)).filter(Boolean).map(row=>({
+  id:row.id,faqCode:row.faqCode,question:simplify(row.question),answer:simplify(cited(row))
+ }));
+ if(!matchedFAQs.length)return fallback();
+ const first=matchedFAQs[0];
+ return {messageId:msg.id,kind:'knowledge',fromFAQ:true,faqId:first.id,matchedFAQs,suggestedReply:first.answer};
+}
