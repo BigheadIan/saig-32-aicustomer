@@ -1,0 +1,102 @@
+[
+  {
+    "question": "提前入住行不行？",
+    "topic": "checkin-zh",
+    "expect": "15:00.*提前"
+  },
+  {
+    "question": "Could I check out a little later?",
+    "topic": "checkout-en",
+    "expect": "noon.*availability.*extra"
+  },
+  {
+    "question": "房费含早餐吗，几点结束？",
+    "topic": "breakfast-zh",
+    "expect": "07:00.*10:00.*前台"
+  },
+  {
+    "question": "How do I get on the Wi-Fi?",
+    "topic": "wifi-en",
+    "expect": "reception.*Wi-Fi"
+  },
+  {
+    "question": "退房之后行李还能寄放吗？",
+    "topic": "luggage-zh",
+    "expect": "行李.*現場|行李.*现场"
+  },
+  {
+    "question": "Is the entrance wheelchair accessible?",
+    "topic": "access-en",
+    "expect": "step-free.*not been verified"
+  },
+  {
+    "question": "停车是免费的吗？",
+    "topic": "parking-zh",
+    "expect": "不保[证證].*免[费費]"
+  },
+  {
+    "question": "Can my dog stay with me?",
+    "topic": "pets-en",
+    "expect": "not been confirmed"
+  },
+  {
+    "question": "巴公房子具体地址是什么？",
+    "topic": "location-zh",
+    "expect": "[武漢汉]+市江岸[區区].*鄱[阳陽]街"
+  },
+  {
+    "question": "What can we see nearby?",
+    "topic": "nearby-en",
+    "expect": "Lihuangpi Road.*August 7th"
+  },
+  {
+    "question": "乘地铁从哪个口出来？",
+    "topic": "metro-zh",
+    "expect": "2024.*大智路站 A 口"
+  },
+  {
+    "question": "What do I tell the taxi driver?",
+    "topic": "taxi-en",
+    "expect": "巴公房子.*landmark.*drop-off"
+  },
+  {
+    "question": "请问这栋楼哪一年竣工？",
+    "topic": "history-zh",
+    "expect": "1901.*1910"
+  },
+  {
+    "question": "Who financed this building?",
+    "topic": "builders-en",
+    "expect": "Russian tea merchants"
+  },
+  {
+    "question": "建筑有什么看点？",
+    "topic": "architecture-zh",
+    "expect": "拱券.*三角形天井"
+  },
+  {
+    "question": "When did it reopen as a hotel?",
+    "topic": "opening-en",
+    "expect": "Hotel.*5 December 2024"
+  },
+  {
+    "question": "原来这里是酒店吗？",
+    "topic": "original-zh",
+    "expect": "公寓.*酒店"
+  },
+  {
+    "question": "How is it connected to the tea trade?",
+    "topic": "tea-en",
+    "expect": "tea route.*China and Russia"
+  },
+  {
+    "question": "黎黄陂路有多长？",
+    "topic": "street-zh",
+    "expect": "604.*17"
+  },
+  {
+    "question": "Can we walk to Xian’an Lane?",
+    "topic": "walk-en",
+    "expect": "Xian.an Lane.*walking distance"
+  }
+]

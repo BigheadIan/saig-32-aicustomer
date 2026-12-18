@@ -1,0 +1,559 @@
+{
+  "admin/public/widget.js": {
+    "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
+    "result": "4c0863c47b7c87ba46dca1b03a46307297470626dcdbcdfbdbb933319a74b467",
+    "edits": [
+      [
+        3664,
+        3664,
+        "    if (config.tenantCode==='cs_bagong') { return; }\n"
+      ],
+      [
+        6651,
+        6651,
+        "    if (config.tenantCode==='cs_bagong') { if(onEnded)onEnded(); return; }\n"
+      ],
+      [
+        9459,
+        9459,
+        "    if (config.tenantCode === 'cs_bagong') return;\n"
+      ],
+      [
+        13767,
+        13767,
+        "    if (config.tenantCode==='cs_bagong') { return '住客客服未接听，未联系酒店前台。 / No answer. The hotel was not contacted.'; }\n"
+      ],
+      [
+        14588,
+        14588,
+        "    if(config.tenantCode==='cs_bagong') text='住客客服 / Guest services · '+text;\n"
+      ],
+      [
+        17172,
+        17172,
+        "config.tenantCode==='cs_bagong' ? '住客客服 / Guest services' : "
+      ],
+      [
+        23152,
+        23152,
+        "config.tenantCode==='cs_bagong'?'网页通话已结束。 / The call has ended.':"
+      ],
+      [
+        41956,
+        41956,
+        "    if (config.tenantCode==='cs_bagong') { if(onDone)onDone(); return; }\n"
+      ],
+      [
+        51696,
+        51696,
+        "    if(config.tenantCode==='cs_bagong')return;\n"
+      ],
+      [
+        88612,
+        88612,
+        "    if (config.tenantCode === 'cs_bagong') {\n      if (config.humanVoiceEnabled) return startHumanVoice();\n      return addMessage('网页通话未启用 / Web calls unavailable', 'assistant');\n    }\n"
+      ],
+      [
+        94534,
+        94534,
+        "config.tenantCode==='cs_bagong' ? '住客客服 / Guest services' : "
+      ],
+      [
+        95878,
+        95878,
+        "config.tenantCode==='cs_bagong'?'网页通话已结束。 / The call has ended.':"
+      ],
+      [
+        109155,
+        109155,
+        "(config.tenantCode==='cs_bagong'){\n      sessionId='visitor_'+crypto.randomUUID().replaceAll('-','');\n    } else if"
+      ],
+      [
+        127405,
+        127405,
+        "Code==='cs_bagong'?'巴公房子 / Bagong House':config.tenant"
+      ],
+      [
+        127728,
+        127794,
+        "config.tenantCode==='cs_bagong' ? '住客客服 / Guest services' : '📞 Gemini Live'), (config.tenantCode === '__LEGACY_CODE__' ? '文字・語音客服' : config.tenantCode==='cs_bagong' ? '住客客服 / Guest services"
+      ],
+      [
+        127978,
+        127978,
+        " && config.tenantCode!=='cs_bagong'"
+      ],
+      [
+        128747,
+        128747,
+        "config.tenantCode==='cs_bagong' ? '非酒店前台 · 仅发送问题主题 / Topics only · No ID' : "
+      ],
+      [
+        129366,
+        129366,
+        "    if (config.tenantCode === 'cs_bagong') {\n      messageInput.placeholder = '勿填证件 / No ID';\n      messageInput.autocomplete = 'off'; messageInput.maxLength = 400;\n    }\n"
+      ],
+      [
+        130303,
+        130303,
+        "      if (config.tenantCode === 'cs_bagong') phoneButton.title = '呼叫住客客服 / Call guest services';\n"
+      ],
+      [
+        130440,
+        130440,
+        "    if (config.tenantCode === 'cs_bagong') {\n      var desk = document.createElement('button');\n      desk.type = 'button'; desk.textContent = '人工 / Agent'; desk.className = 'timux-bagong-desk';\n      desk.style.cssText='border:none;border-radius:10px;color:white;background:#803c30;font-size:12px;cursor:pointer;padding:9px;white-space:nowrap';\n      desk.onclick = function() { if (!isTransferred && !sendButton.disabled) { messageInput.value='转前台'; sendMessage(); } };\n      inputArea.appendChild(desk);\n    }\n"
+      ],
+      [
+        141802,
+        141802,
+        "    if (config.tenantCode === 'cs_bagong' && /\\b(?=[a-z0-9]{7,}\\b)(?:[a-z]*\\d){3}[a-z0-9]*\\b|证件|證件|身[份分][證证]|护照|護照|passport|\\bID\\b|[0-9]{5}|(?:\\d[ ._-]*){6}|@/i.test(message.normalize('NFKC'))) {\n      messageInput.value = '';\n      return addMessage('请勿发送证件或个人资料。 / Please do not enter personal or ID details.', 'assistant');\n    }\n"
+      ],
+      [
+        142836,
+        142836,
+        "    if(config.tenantCode==='cs_bagong'){\n      // Send a public topic, never a guest's unstructured text.\n      message=window.bagongTopic?.(message) || 'Other enquiry';\n    }\n"
+      ],
+      [
+        145770,
+        145770,
+        "            if(config.tenantCode==='cs_bagong') return;\n"
+      ],
+      [
+        152914,
+        152914,
+        "    if(config.tenantCode==='cs_bagong') return;\n"
+      ],
+      [
+        153268,
+        153268,
+        "    if(config.tenantCode==='cs_bagong') return;\n"
+      ]
+    ]
+  },
+  "admin/src/App.jsx": {
+    "base": "10405eb33add5609bb2b2ccfacbb0377304f26058a61a6e394c2539e47c57eb6",
+    "result": "822e2fa2315269921870a0e900a6445d7b4091ac57904d5efd35709f9b038012",
+    "edits": [
+      [
+        2417,
+        2450,
+        "['transit','hotel'].includes(user.workspace.kind)"
+      ],
+      [
+        2912,
+        2912,
+        "  if(kind==='hotel')return <section className=\"max-w-3xl mx-auto p-8 space-y-6\">\n    <p className=\"text-sm text-amber-900\">巴公房子 ｜ 住客服務中心</p><h1 className=\"text-3xl font-bold\">接待住客</h1>\n    <p>進入「客服接待」並點「上線」。文字請求按「接取」，來電按「接聽」，允許瀏覽器使用麥克風。服務結束後請結案，下班前點「下線」。</p>\n    <p>住客端只傳送問題主題。請勿索取證件、房號或照片。通話僅連接本服務的值班客服，並未接通酒店前台或市話。</p>\n    <p>住宿須知為自擬示例，不能承諾房況、價格或預訂。主管可到「雙語知識庫」核對中英文與來源，再用「測試與演練」檢查回答。</p>\n    <a className=\"inline-block underline\" href=\"/bagong.html\" target=\"_blank\" rel=\"noreferrer\">開啟住客問答頁 ↗</a></section>;\n"
+      ]
+    ]
+  },
+  "admin/src/components/HumanVoiceDesk.jsx": {
+    "base": "77834cbab4df621e8e349f7fa83b2da157192679b07ac22367016be73b8c3047",
+    "result": "b210dbb9fa75bdb5b5932cbdb22a068e0822a21a4430844011567aa9b539a4a0",
+    "edits": [
+      [
+        0,
+        0,
+        "import useAuthStore from '@/stores/authStore';\n"
+      ],
+      [
+        298,
+        298,
+        "const isBagongDesk = () => useAuthStore.getState().user?.workspace?.tenantId==='cs_bagong';\n"
+      ],
+      [
+        4802,
+        4802,
+        "isBagongDesk()?'住客通话已接通，请使用耳机':"
+      ],
+      [
+        9250,
+        9250,
+        "if (!isBagongDesk()) "
+      ],
+      [
+        12715,
+        12792,
+        "(isBagongDesk()?'住客':'乘客')}</button>\n        <span className=\"block text-xs\" title={isBagongDesk()?'住客最后来讯时间':'乘客最後來訊時間（台灣時間）'}"
+      ]
+    ]
+  },
+  "admin/src/components/layout/Sidebar.jsx": {
+    "base": "2d64bf3f8c35b9cef1d59a7a3d829fd74cb24b0e708e201ead626abfc3be31e3",
+    "result": "977845f87650d0e4e96f4fe002f5d0c489f92900f30f6d7cc7f9a1e66dd21c0a",
+    "edits": [
+      [
+        5411,
+        5411,
+        "workspace?.kind === 'hotel' ? {dashboard:'服務總覽',workbench:'客服接待',case_center:'住客服務案件',customers:'住客資料',knowledges:'雙語知識庫',training:'AI 訓練',quick_replies:'常用回覆',reports:'服務報表',users:'客服人員管理',audit_logs:'操作紀錄',tenant_test:'測試與演練'} : "
+      ],
+      [
+        6387,
+        6387,
+        "&& workspace.kind!=='hotel' "
+      ]
+    ]
+  },
+  "admin/src/pages/CaseCenter.jsx": {
+    "base": "c64ead5d323a626c6d72f91373cbee7796ece5b926424665dc01b46f518b8934",
+    "result": "3b9d04e0f481cafee0ccc13ea1f043e59e4dba32af60635011d6f8fd069fabdd",
+    "edits": [
+      [
+        5291,
+        5291,
+        "workspace?.kind==='hotel'?'住客':"
+      ],
+      [
+        11843,
+        11843,
+        "?.kind==='hotel'?'住客服務案件':workspace"
+      ],
+      [
+        19761,
+        19761,
+        "workspace?.kind==='hotel'?'例如：已向住客說明行李寄存辦法':"
+      ]
+    ]
+  },
+  "admin/src/pages/Knowledges.jsx": {
+    "base": "3780db8871e3d7adf64241928c4a443c5fe82a1a62bed50c8e204d94566b0f7b",
+    "result": "481dcecdc4f211cc73957786434c1619702b9ce8e586151d099049be19394f76",
+    "edits": [
+      [
+        26365,
+        26368,
+        "{workspace?.kind==='hotel'?'待審（初版示例另列於住客指南）':'待審核'}"
+      ]
+    ]
+  },
+  "admin/src/pages/SoutheastOverview.jsx": {
+    "base": "be4e98df23783ed34cfe7c6498e1c58e7da6eb4ef9b55175e01532cb116d02f2",
+    "result": "cd7c59b65e545b061bc93db184be901bd0bee3e75b952b2af71b5f019d0dc73c",
+    "edits": [
+      [
+        1376,
+        1388,
+        "hotel=user.workspace.kind==='hotel';\n  const can = key => hotel && key==='workbench' ? hasFeature(key) :"
+      ],
+      [
+        1958,
+        2090,
+        "{hotel?'巴公房子・住客服務':'__LEGACY_OPERATOR__・乘客服務'}</p><h1 className=\"text-2xl sm:text-3xl font-bold mt-2\">今日服務總覽</h1><p className=\"mt-3 text-sm text-slate-300\">掌握接待進度，讓每一位{hotel?\"住客\":\"乘客\"}"
+      ],
+      [
+        2534,
+        2536,
+        "{hotel?\"住客\":\"乘客\"}"
+      ],
+      [
+        3578,
+        3588,
+        "(hotel?'待處理的住客需求':'待處理的乘客需求')"
+      ],
+      [
+        4061,
+        4425,
+        "(hotel?'住客服務':'乘客服務')}</span><span>{stateNames[c.status] || c.status}</span>{c.priority === 1 && <span className=\"text-red-700\">高優先</span>}</div><p className=\"font-medium mt-1 break-words\">{c.title}</p><p className=\"text-xs text-slate-400 mt-1\">{c.caseNumber}</p></Link>)}</div>\n          {data?.cases?.recent.length === 0 && <p className=\"py-8 text-sm text-slate-500\">目前沒有待處理的{hotel?'住客':'乘客'}"
+      ],
+      [
+        5063,
+        5063,
+        "hotel?'/ai-customer-service':"
+      ]
+    ]
+  },
+  "admin/src/pages/TenantTest.jsx": {
+    "base": "d62745768355d8fc1d3aafe1b989036b351b170a879b064e8b30dc480cd7828e",
+    "result": "5e3f438da8537fa3ed619cd41c512605135808c2d2f3dcaf57c38bddf6364cff",
+    "edits": [
+      [
+        5519,
+        5541,
+        "if (tenantCode === 'cs_bagong') setMode('text');\n    const nextSessionId = tenantCode==='cs_bagong'?'tester_'+crypto.randomUUID().replaceAll('-',''):"
+      ],
+      [
+        7485,
+        7485,
+        "    if (selectedTenantCode === 'cs_bagong' && /\\b(?=[a-z0-9]{7,}\\b)(?:[a-z]*\\d){3}[a-z0-9]*\\b|证件|證件|身[份分][证證]|护照|護照|passport|\\bID\\b|[0-9]{5}|(?:\\d[ ._-]*){6}|@/i.test(cleanText.normalize('NFKC'))) {\n      setMessage(''); setError('请勿输入证件资料 / No ID details.'); return;\n    }\n"
+      ],
+      [
+        23356,
+        23396,
+        "{selectedTenantCode==='cs_bagong'?'测试中英文回答。转接和通话请使用住客端，未连接酒店。':'支援文字客服，以及採一來一回、完整播報後再收音的 Gemini Live 語音。'}"
+      ],
+      [
+        27002,
+        27002,
+        "lectedTenantCode==='cs_bagong' ? window.open('/bagong.html','_blank','noopener') : se"
+      ],
+      [
+        27440,
+        27538,
+        "{selectedTenantCode==='cs_bagong'?'住客端 · 文字与网页通话':'Gemini Live 語音'}</div>\n                      <div className=\"text-xs text-gray-500\">{selectedTenantCode==='cs_bagong'?'住客客服 · 非酒店前台 · 勿输入证件信息':'一來一回＋完整播報＋東南客服引擎'}"
+      ],
+      [
+        35698,
+        35698,
+        "selectedTenantCode==='cs_bagong'?'例如：早餐几点？ / When was Bagong House built?':"
+      ]
+    ]
+  },
+  "backend/src/index.js": {
+    "base": "b23e6b91b3508f300570dd97b4a8697b46fc474c9067f5b872694a3eca9cae9f",
+    "result": "eb503677b8b35f688fe376ee30b9d63d1fba531b089c9ea9e6ef90e574a2440f",
+    "edits": [
+      [
+        4728,
+        4728,
+        "app.locals.hotelSeatConnected=id=>Boolean(io.of('/').adapter.rooms.get('agent:'+id)?.size);\n"
+      ],
+      [
+        4941,
+        4941,
+        "    socket.data.bagongSeat = decoded.regionId==='cs_bagong_desk';\n"
+      ],
+      [
+        5876,
+        5897,
+        "async (conversationId) => {\n    if(typeof conversationId!=='string')return;\n    try{\n      const [c,u]=await Promise.all([prisma.conversation.findUnique({where:{id:conversationId},select:{regionId:true}}),prisma.user.findUnique({where:{id:socket.userId},select:{status:true,regionId:true,role:true}})]);\n      if(!c||!u||u.status!=='ACTIVE'||(u.role!=='SUPER_ADMIN' && u.regionId!==c.regionId))return;\n    }catch{return;}"
+      ]
+    ]
+  },
+  "backend/src/middleware/auth.js": {
+    "base": "328ac58666ba1f9c38849626476a5390d684495fbd277ffe97cb5408c8951309",
+    "result": "c81fffedf30b9cf0912b44b2ff3c9f8f32d349997eb42532c4a375bdd166a9db",
+    "edits": [
+      [
+        2619,
+        2619,
+        "    if (user.regionId==='cs_bagong_desk') {\n      const path=req.originalUrl.split('?')[0];\n      const denied=()=>res.status(403).json({success:false,error:'Not available for this seat'});\n      if(/^\\/api\\/(ai|ai-usage|tdx|evaluations|voice|privacy|crm-companies|crm-customers|line-groups|platform)(\\/|$)/.test(path))return denied();\n      if(user.role==='AGENT' && /^\\/api\\/(users|audit-logs|training|reports|customers|knowledges|workspace)(\\/|$)/.test(path))return denied();\n      if(path.startsWith('/api/quick-replies') && req.method!=='GET'){\n        if(user.role!=='REGION_ADMIN')return denied();\n        if(req.method!=='POST'){\n          const id=path.split('/')[3];\n          if(!id || !await prisma.quickReply.count({where:{id,regionId:user.regionId}}))return denied();\n        }\n        if(req.body)req.body.regionId=user.regionId;\n      }\n    }\n"
+      ]
+    ]
+  },
+  "backend/src/routes/agent.js": {
+    "base": "887b1df533e8126fb4d03b934977c9be580fd043526c2291276b27d4a0302325",
+    "result": "1fe54d6269d490f9a653912b1c47cdcd56ebb6a3f1b30998880ca5288df2901e",
+    "edits": [
+      [
+        2464,
+        2464,
+        "user.regionId==='cs_bagong_desk'?'cs_bagong':"
+      ],
+      [
+        52985,
+        52985,
+        "  if(req.user.regionId==='cs_bagong_desk')return res.json({success:true,data:null});\n"
+      ]
+    ]
+  },
+  "backend/src/routes/knowledges.js": {
+    "base": "d410a8fc52eb997f7ebfb21d5ff06029968b02aaf86896a02f0c4d4538a4333e",
+    "result": "38ab81c8b3c05180a76ee52f0d4eb8b18873a5e35a88966dc4ca600890664973",
+    "edits": [
+      [
+        2085,
+        2085,
+        "    const hotelReview = tenantId==='cs_bagong';\n    if(hotelReview && ['PENDING','APPROVED','REJECTED'].includes(status))where.reviewStatus=status;\n"
+      ],
+      [
+        2920,
+        2920,
+        "hotelReview ? await prisma.knowledgeBase.groupBy({by:['reviewStatus'],where:{tenantId},_count:{reviewStatus:true}}) : "
+      ],
+      [
+        3382,
+        3382,
+        "if(hotelReview) acc[item.reviewStatus]=item._count.reviewStatus;\n        else "
+      ]
+    ]
+  },
+  "backend/src/routes/quickReplies.js": {
+    "base": "3d53b4b9fdf1b1a07d10101dda295156c72fcc2b0aba3815ccaa194843517c48",
+    "result": "b480a8d28a3858f7ecb55d03820fbdcaf339aef4975c25eefd1edb790f2acd70",
+    "edits": [
+      [
+        796,
+        796,
+        "if(user.regionId==='cs_bagong_desk')where.regionId=user.regionId;\n      else "
+      ]
+    ]
+  },
+  "backend/src/routes/widget.js": {
+    "base": "baa55ab9c59471d29a55d67a6fd3b7e08dedbb6f6da807ca7953e76b69f0733b",
+    "result": "7aec729230ccc0d85ae1ebe1d6936b33c85d255f03a39c7eba5f784efc92b1b5",
+    "edits": [
+      [
+        8517,
+        8517,
+        "import { HOTEL, hotelChat } from '../services/bagong.js';\n"
+      ],
+      [
+        9140,
+        9140,
+        "router.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/human-chat'||req.path==='/transfer'){\n    if(req.path==='/transfer')req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
+      ],
+      [
+        71196,
+        71196,
+        "      if (tenantCode===HOTEL || socket.data?.bagongSeat) return typeof ack==='function' && ack({success:false,error:'Use guest services'});\n"
+      ],
+      [
+        84955,
+        84955,
+        "if(tenantCode===HOTEL){\n    if(req.persistConversation===false || !req.app) return res.status(403).json({success:false});\n    return hotelChat({req,res,db:prisma,sessionId,notify:broadcastNewMessage});\n  }"
+      ]
+    ]
+  },
+  "backend/src/services/humanVoiceService.js": {
+    "base": "ff63f109c48cf6be3ee221d40d757ab0fa75df38331cb34c9dff08016e2cf8e0",
+    "result": "1927864b9a6b199dfa0fa8fb37ecd995ceb014f81b4361d14d00c812b93d14e4",
+    "edits": [
+      [
+        347,
+        347,
+        "  if(tenantCode==='cs_bagong')return '目前沒有在線客服，請稍後再試。';\n"
+      ]
+    ]
+  },
+  "backend/src/services/workspaceService.js": {
+    "base": "141adc126f38799fdc082689f61ddc529767771b482c2d89cfea4549491e362b",
+    "result": "e41e824861a1fddacf0ab68d2760be01634e77ca52dad14ed9d3360399868c1e",
+    "edits": [
+      [
+        1583,
+        1610,
+        "!['transit','hotel'].includes(profile?.kind)"
+      ]
+    ]
+  },
+  "backend/widget.js": {
+    "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
+    "result": "4c0863c47b7c87ba46dca1b03a46307297470626dcdbcdfbdbb933319a74b467",
+    "edits": [
+      [
+        3664,
+        3664,
+        "    if (config.tenantCode==='cs_bagong') { return; }\n"
+      ],
+      [
+        6651,
+        6651,
+        "    if (config.tenantCode==='cs_bagong') { if(onEnded)onEnded(); return; }\n"
+      ],
+      [
+        9459,
+        9459,
+        "    if (config.tenantCode === 'cs_bagong') return;\n"
+      ],
+      [
+        13767,
+        13767,
+        "    if (config.tenantCode==='cs_bagong') { return '住客客服未接听，未联系酒店前台。 / No answer. The hotel was not contacted.'; }\n"
+      ],
+      [
+        14588,
+        14588,
+        "    if(config.tenantCode==='cs_bagong') text='住客客服 / Guest services · '+text;\n"
+      ],
+      [
+        17172,
+        17172,
+        "config.tenantCode==='cs_bagong' ? '住客客服 / Guest services' : "
+      ],
+      [
+        23152,
+        23152,
+        "config.tenantCode==='cs_bagong'?'网页通话已结束。 / The call has ended.':"
+      ],
+      [
+        41956,
+        41956,
+        "    if (config.tenantCode==='cs_bagong') { if(onDone)onDone(); return; }\n"
+      ],
+      [
+        51696,
+        51696,
+        "    if(config.tenantCode==='cs_bagong')return;\n"
+      ],
+      [
+        88612,
+        88612,
+        "    if (config.tenantCode === 'cs_bagong') {\n      if (config.humanVoiceEnabled) return startHumanVoice();\n      return addMessage('网页通话未启用 / Web calls unavailable', 'assistant');\n    }\n"
+      ],
+      [
+        94534,
+        94534,
+        "config.tenantCode==='cs_bagong' ? '住客客服 / Guest services' : "
+      ],
+      [
+        95878,
+        95878,
+        "config.tenantCode==='cs_bagong'?'网页通话已结束。 / The call has ended.':"
+      ],
+      [
+        109155,
+        109155,
+        "(config.tenantCode==='cs_bagong'){\n      sessionId='visitor_'+crypto.randomUUID().replaceAll('-','');\n    } else if"
+      ],
+      [
+        127405,
+        127405,
+        "Code==='cs_bagong'?'巴公房子 / Bagong House':config.tenant"
+      ],
+      [
+        127728,
+        127794,
+        "config.tenantCode==='cs_bagong' ? '住客客服 / Guest services' : '📞 Gemini Live'), (config.tenantCode === '__LEGACY_CODE__' ? '文字・語音客服' : config.tenantCode==='cs_bagong' ? '住客客服 / Guest services"
+      ],
+      [
+        127978,
+        127978,
+        " && config.tenantCode!=='cs_bagong'"
+      ],
+      [
+        128747,
+        128747,
+        "config.tenantCode==='cs_bagong' ? '非酒店前台 · 仅发送问题主题 / Topics only · No ID' : "
+      ],
+      [
+        129366,
+        129366,
+        "    if (config.tenantCode === 'cs_bagong') {\n      messageInput.placeholder = '勿填证件 / No ID';\n      messageInput.autocomplete = 'off'; messageInput.maxLength = 400;\n    }\n"
+      ],
+      [
+        130303,
+        130303,
+        "      if (config.tenantCode === 'cs_bagong') phoneButton.title = '呼叫住客客服 / Call guest services';\n"
+      ],
+      [
+        130440,
+        130440,
+        "    if (config.tenantCode === 'cs_bagong') {\n      var desk = document.createElement('button');\n      desk.type = 'button'; desk.textContent = '人工 / Agent'; desk.className = 'timux-bagong-desk';\n      desk.style.cssText='border:none;border-radius:10px;color:white;background:#803c30;font-size:12px;cursor:pointer;padding:9px;white-space:nowrap';\n      desk.onclick = function() { if (!isTransferred && !sendButton.disabled) { messageInput.value='转前台'; sendMessage(); } };\n      inputArea.appendChild(desk);\n    }\n"
+      ],
+      [
+        141802,
+        141802,
+        "    if (config.tenantCode === 'cs_bagong' && /\\b(?=[a-z0-9]{7,}\\b)(?:[a-z]*\\d){3}[a-z0-9]*\\b|证件|證件|身[份分][證证]|护照|護照|passport|\\bID\\b|[0-9]{5}|(?:\\d[ ._-]*){6}|@/i.test(message.normalize('NFKC'))) {\n      messageInput.value = '';\n      return addMessage('请勿发送证件或个人资料。 / Please do not enter personal or ID details.', 'assistant');\n    }\n"
+      ],
+      [
+        142836,
+        142836,
+        "    if(config.tenantCode==='cs_bagong'){\n      // Send a public topic, never a guest's unstructured text.\n      message=window.bagongTopic?.(message) || 'Other enquiry';\n    }\n"
+      ],
+      [
+        145770,
+        145770,
+        "            if(config.tenantCode==='cs_bagong') return;\n"
+      ],
+      [
+        152914,
+        152914,
+        "    if(config.tenantCode==='cs_bagong') return;\n"
+      ],
+      [
+        153268,
+        153268,
+        "    if(config.tenantCode==='cs_bagong') return;\n"
+      ]
+    ]
+  }
+}

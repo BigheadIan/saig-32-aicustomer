@@ -1,0 +1,39 @@
+"""Apply the Bagong House extension to a matching, clean host source tree."""
+from pathlib import Path
+from hashlib import sha256
+import argparse,json
+parser=argparse.ArgumentParser()
+parser.add_argument('host',type=Path)
+parser.add_argument('--apply',action='store_true')
+args=parser.parse_args()
+root=args.host.resolve(strict=True)
+here=Path(__file__).resolve().parent
+def target(f):
+    p=(root/f).resolve()
+    if root not in p.parents:raise ValueError(f)
+    return p
+# Resolve existing customer labels from the checked host, never from a public repository.
+def expand(text):
+    for token,name,start,end in [('__LEGACY_OPERATOR__', 'admin/src/pages/SoutheastOverview.jsx', 1958, 1962), ('__LEGACY_CODE__', 'backend/widget.js', 13801, 13813)]:
+        text=text.replace(token,target(name).read_bytes().decode()[start:end])
+    return text
+writes={}
+for name,item in json.loads((here/'integration.json').read_text()).items():
+    path=target(name)
+    before=path.read_bytes()
+    if sha256(before).hexdigest()!=item['base']:raise SystemExit('Wrong base: '+name)
+    text=before.decode()
+    for start,end,replacement in reversed(item['edits']):
+        text=text[:start]+expand(replacement)+text[end:]
+    data=text.encode()
+    if sha256(data).hexdigest()!=item['result']:raise SystemExit('Invalid result: '+name)
+    writes[path]=data
+for name in ['admin/public/bagong.html','admin/public/bagong-topics.js','backend/scripts/provisionBagong.mjs','backend/data/bagong32.json','backend/src/services/bagong.js']:
+    path=target(name)
+    if path.exists(): raise SystemExit('Already exists: '+name)
+    writes[path]=expand((here/name).read_text()).encode()
+if args.apply:
+    for p,data in writes.items():
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_bytes(data)
+print('Applied' if args.apply else 'Validated',len(writes),'files')
