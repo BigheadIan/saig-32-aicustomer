@@ -1,3 +1,4 @@
+import { scrub, understand, translateLines } from './bagongDialogue.js';
 import { Converter } from 'opencc-js/t2cn';
 export const simplify = Converter({from:'tw',to:'cn'});
 import fs from 'node:fs';
@@ -91,24 +92,46 @@ export async function guestGuide(db,convert){
  }
  return entries;
 }
-export async function hotelChat({req,res,db,sessionId,notify}) {
+async function privacyTerms(db){
+ const row=await db.tenantPrivacySetting.findUnique({where:{tenantId:HOTEL},select:{terms:true}});
+ return Array.isArray(row?.terms)?row.terms:[];
+}
+
+// Translate only messages that already belong to this visitor. Never accept
+// arbitrary history, a tenant ID, or translations as conversation evidence.
+export async function hotelTranslate({req,res,db,model}){
+ const {sessionId,lang,lines}=req.body;
+ res.set('Cache-Control','no-store');
+ if(!['zh','en'].includes(lang)||!Array.isArray(lines)||!lines.length||lines.length>8||
+    lines.some(v=>typeof v!=='string'||!v.trim()||v.length>900||privateText(v)))
+   return res.status(400).json({success:false});
+ const rows=await db.message.findMany({where:{content:{in:lines},senderType:{in:['CUSTOMER','AGENT']},
+   conversation:{regionId:DESK,source:'WEB',sourceUserId:sessionId,
+    region:{tenantId:HOTEL,isActive:true,tenant:{code:HOTEL,isActive:true,industry:'hotel'}}}},
+    distinct:['content'],select:{content:true}});
+ if(lines.some(v=>!rows.some(r=>r.content===v)))return res.status(403).json({success:false});
+ const terms=await privacyTerms(db);
+ const translated=await translateLines(lines.map(v=>scrub(v,terms)),lang,model);
+ return res.json({success:true,lines:translated});
+}
+
+export async function hotelChat({req,res,db,sessionId,notify,model,state={},learn}) {
  const {message}=req.body;
- const {lang,kind,ids}=classify(message);
+ if(typeof message!=='string'||!message.trim()||message.length>400)return res.status(400).json({success:false});
+ const initial=classify(message);
+ const {kind}=initial;
+ const lang=['zh','en'].includes(req.body.lang)?req.body.lang:initial.lang;
  const en=lang==='en';
  const send=(reply,more={})=>res.json({success:true,sessionId,reply,...more});
  if(kind==='privacy')return send(en?'Do not send ID or passport information. Please speak to reception in person.':'请勿发送证件资料，请到前台现场办理。',{intent:'PRIVACY'});
  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(sessionId))return res.status(400).json({success:false});
  const region=await db.region.findFirst({where:{id:DESK,isActive:true,tenantId:HOTEL,tenant:{code:HOTEL,isActive:true,industry:'hotel'}}});
  if(!region || region.settings?.bagong!==true)return res.status(404).json({success:false,error:'Hotel unavailable'});
- const edition=region.settings.edition;
  const {customer}=await getOrCreateWidgetCustomer({regionId:DESK,sessionId,origin:req.get('origin')});
  const {conversation:c}=await getOrCreateConversation(customer.id,DESK,'WEB',sessionId);
- const rows=await db.knowledgeBase.findMany({where:{tenantId:HOTEL,faqCode:{in:ids.map(id=>'BG-'+id+'-'+lang)},status:'ACTIVE'}});
- const valid=rows.filter(row=>published(row,edition));
- // Only canonical topics, never guest free text, reach the shared conversation store.
- const label=kind==='transfer'?'前台协助 / Reception':valid.map(x=>x.question).join(' / ')||'其他咨询 / Other enquiry';
- notify(c.id,await saveMessage(c.id,'CUSTOMER',simplify(label)));
  let status=c.status;
+ if(kind==='transfer'||status!=='BOT')delete state.bagong;
+ if(kind==='transfer')notify(c.id,await saveMessage(c.id,'CUSTOMER','前台协助 / Reception'));
  if(kind==='transfer' && status==='BOT'){
   const agents=await db.user.findMany({where:{regionId:DESK,status:'ACTIVE',onlineStatus:'ONLINE'},select:{id:true}});
   if(!agents.some(a=>req.app.locals.hotelSeatConnected?.(a.id)))return send(en?'No guest service agent is online. The hotel front desk has not been contacted.':'住客客服未上线，未联系酒店前台。',{intent:'DESK_OFFLINE',conversationId:c.id});
@@ -118,11 +141,33 @@ export async function hotelChat({req,res,db,sessionId,notify}) {
  const handoff=(active)=>send(active?(en?'A guest service agent has joined the chat.':'住客客服已接手。'):(en?'Waiting for a guest service agent. Your next messages will go to guest support, not hotel reception.':'已进入住客客服队列，正在等待接取。后续消息将原文发送给本站客服，非酒店前台。'),{intent:'DESK',conversationId:c.id,transferToHuman:true,agentActive:active});
  if(status==='WAITING'||status==='ASSIGNED')return handoff(status==='ASSIGNED');
  if(status!=='BOT')return res.status(409).json({success:false});
- const reply=valid.length?valid.map(cited).join('\n\n'):(en?'I can’t confirm that. Please check with reception. No service has been arranged.':'暂无可核实的信息，请向前台确认。未安排任何服务。');
- const saved=await saveBotMessageIfOwned(c.id,simplify(reply),{preserveLocale:true});
+ const terms=await privacyTerms(db);
+ const clean=scrub(message,terms);
+ const catalog=await guestGuide(db,simplify);
+ if(!catalog)return res.status(503).json({success:false});
+ const previous=state.bagong;
+ const history=previous?.id===c.id && Date.now()-previous.at<15*60*1000?previous.turns:[];
+ const result=await understand({message:clean,catalog,history,fallback:initial.ids,model});
+ const faqCodes=result.ids.map(id=>'BG-'+id+'-'+lang);
+ const reply=result.answers[lang];
+ const gap=result.incomplete||['unknown','partial','clarify'].includes(result.action)||
+   result.ids.some(id=>!catalog.find(entry=>entry.id===id)?.[lang]);
+ const intent=faqCodes.length?'HOTEL_FAQ':result.action==='social'?'HOTEL_SOCIAL':'HOTEL_UNKNOWN';
+ const savedQuestion=await saveMessage(c.id,'CUSTOMER',clean);
+ notify(c.id,savedQuestion);
+ const saved=await saveBotMessageIfOwned(c.id,reply,{preserveLocale:true});
  if(!saved)return res.status(409).json({success:false,error:'Conversation ownership changed'});
  notify(c.id,saved);
- return send(reply,{conversationId:c.id,intent:valid.length?'HOTEL_FAQ':'HOTEL_UNKNOWN',faqCodes:valid.map(x=>x.faqCode)});
+ state.bagong={id:c.id,at:Date.now(),turns:[...history,{question:clean,ids:result.ids,action:result.action}].slice(-4)};
+ if(gap){
+   const previousIds=history.at(-1)?.ids||[];
+   await learn({tenantId:HOTEL,question:clean,intent,conversationId:c.id,customerId:customer.id,
+     source:req.body.hotelVoice===true?'bagong_voice':'bagong_chat',reasonCategory:'knowledge_gap',
+     matchedFaqCode:faqCodes[0]||null,answerAttempt:reply,metadata:{language:lang,previousIds,reason:result.action,via:result.via}});
+ }
+ return send(reply,{conversationId:c.id,intent,faqCodes,via:result.via,
+   localized:{answers:result.answers,questions:result.questions,stored:clean}});
+
 }
 
 // A desk message may only append to this visitor's existing live hotel thread.

@@ -1,7 +1,7 @@
 {
   "admin/public/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "bdbba478561aeb02d0369b9cf1a99459aba9323d0ac4a4d0c05ee541fe094dea",
+    "result": "32fa6842abb1e8a64788dd19ec49cd3a26181fa86125c366cba0caf4d0c96bbe",
     "edits": [
       [
         3664,
@@ -96,7 +96,7 @@
       [
         88612,
         88612,
-        "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          var topic=window.bagongTopic(text,lang);\n          if(!topic||window.bagongQuestions.wantsHuman(topic))return;\n          addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:topic})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          if(result.intent==='HOTEL_FAQ')window.BagongUI.answer(el,result);\n          return result.reply;\n        }\n      });\n    }\n"
+        "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          if(!text||window.bagongQuestions.wantsHuman(text))return;\n          var guestNode=addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:text,lang:lang,hotelVoice:true})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          window.BagongUI.answer(el,result,guestNode);\n          return result.reply;\n        }\n      });\n    }\n"
       ],
       [
         94534,
@@ -136,7 +136,7 @@
       [
         110003,
         110003,
-        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongVoice?.setPlayer?.(playHotelClip);\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
+        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongVoice?.setPlayer?.(playHotelClip);\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active(),\n          renderMessageContent,async function(lines,lang){\n            const response=await fetch(config.apiBase+'/api/widget/bagong-translate',{\n              method:'POST',headers:{'Content-Type':'application/json'},\n              body:JSON.stringify({tenantCode:config.tenantCode,sessionId,lines,lang})\n            });\n            if(!response.ok)throw Error('Translation unavailable');\n            return (await response.json()).lines;\n          });\n      }\n"
       ],
       [
         111164,
@@ -196,22 +196,32 @@
       [
         142836,
         142836,
-        "    if(config.tenantCode==='cs_bagong' && !isTransferred){\n      // The automated FAQ only receives a public topic.\n      message=window.bagongTopic?.(message,window.BagongUI?.language()) || 'Other enquiry';\n    }\n"
+        "    var guestLanguage=config.tenantCode==='cs_bagong'?window.BagongUI?.language():undefined;\n"
       ],
       [
         143218,
         143218,
-        "      if(config.tenantCode==='cs_bagong'){\n        var receipt=document.createElement('small');\n        receipt.style.cssText='display:block;font-size:12px;margin-top:4px;white-space:normal';\n        receipt.setAttribute('role','status');\n        receipt.textContent=uiText('发送中…','Sending…');\n        userEl.appendChild(receipt);\n        var controller=new AbortController();\n        var deadline=setTimeout(function(){controller.abort()},12000);\n        fetch(config.apiBase+'/api/widget/human-chat',{\n          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,\n          body:JSON.stringify({tenantCode:config.tenantCode,message:message,sessionId:sessionId})\n        }).then(async function(r){\n          if(r.status===409){\n            receipt.textContent=uiText('未送达：请重新转人工。','Not sent. Please reconnect to a live agent.');\n            isTransferred=false; stopPolling(); lastPolledAt=null;\n            return;\n          }\n          if(r.status===422){\n            receipt.textContent=uiText('未发送，请勿提供证件信息。','Not sent. Do not share ID details.');\n            return;\n          }\n          var ack=await r.json();\n          if(!r.ok||!ack.success||!ack.messageId)throw Error('unconfirmed');\n          receipt.textContent=ack.status==='WAITING'?uiText('已加入队列，等待接取','Queued for an agent'):uiText('已发送，未确认已读','Sent · no read receipt');\n        }).catch(function(){\n          receipt.textContent=uiText('未确认送达，请检查网络后重试。','Delivery unconfirmed. Check your connection and retry.');\n          if(!messageInput.value && isTransferred)messageInput.value=message;\n        }).finally(function(){\n          clearTimeout(deadline);sendButton.disabled=false;phoneModeProcessing=false;\n          if(micButton)micButton.disabled=false;\n        });\n        return;\n      }\n"
+        "      if(config.tenantCode==='cs_bagong'){\n        var receipt=document.createElement('small');\n        receipt.style.cssText='display:block;font-size:12px;margin-top:4px;white-space:normal';\n        receipt.setAttribute('role','status');\n        receipt.textContent=uiText('发送中…','Sending…');\n        userEl.appendChild(receipt);\n        var controller=new AbortController();\n        var deadline=setTimeout(function(){controller.abort()},12000);\n        fetch(config.apiBase+'/api/widget/human-chat',{\n          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,\n          body:JSON.stringify({tenantCode:config.tenantCode,message:message,sessionId:sessionId})\n        }).then(async function(r){\n          if(r.status===409){\n            receipt.textContent=uiText('未送达：请重新转人工。','Not sent. Please reconnect to a live agent.');\n            isTransferred=false; stopPolling(); lastPolledAt=null;\n            return;\n          }\n          if(r.status===422){\n            receipt.textContent=uiText('未发送，请勿提供证件信息。','Not sent. Do not share ID details.');\n            return;\n          }\n          var ack=await r.json();\n          if(!r.ok||!ack.success||!ack.messageId)throw Error('unconfirmed');\n          receipt.textContent=ack.status==='WAITING'?uiText('已加入队列，等待接取','Queued for an agent'):uiText('已发送，未确认已读','Sent · no read receipt');\n          window.BagongUI?.delivered(userEl);\n        }).catch(function(){\n          receipt.textContent=uiText('未确认送达，请检查网络后重试。','Delivery unconfirmed. Check your connection and retry.');\n          if(!messageInput.value && isTransferred)messageInput.value=message;\n        }).finally(function(){\n          clearTimeout(deadline);sendButton.disabled=false;phoneModeProcessing=false;\n          if(micButton)micButton.disabled=false;\n        });\n        return;\n      }\n"
+      ],
+      [
+        144503,
+        144503,
+        "          lang: guestLanguage,\n"
       ],
       [
         145154,
         145188,
-        "var answerNode=addMessage(data.reply, 'assistant');\n        if(config.tenantCode==='cs_bagong' && data.intent==='HOTEL_FAQ')window.BagongUI?.answer(answerNode,data"
+        "var answerNode=addMessage(data.reply, 'assistant');\n        if(config.tenantCode==='cs_bagong')window.BagongUI?.answer(answerNode,data,userEl"
       ],
       [
         145770,
         145770,
         "            if(config.tenantCode==='cs_bagong') return;\n"
+      ],
+      [
+        152545,
+        152545,
+        "      if(config.tenantCode==='cs_bagong')window.BagongUI?.remember?.(el,content,role);\n"
       ],
       [
         152914,
@@ -878,17 +888,17 @@
   },
   "backend/src/routes/widget.js": {
     "base": "baa55ab9c59471d29a55d67a6fd3b7e08dedbb6f6da807ca7953e76b69f0733b",
-    "result": "c0b38d29b7b99955694f79f56600583145f61a665e34f5f8c1ffb7d8e5e20848",
+    "result": "36f3bdf4a60a26426c7640fa0233a76e6576429b95a4d7798d3411ff028f9319",
     "edits": [
       [
         8517,
         8517,
-        "import { HOTEL, hotelChat, hotelHumanChat, simplify, initialQuestions, guestGuide } from '../services/bagong.js';\n"
+        "import { HOTEL, hotelChat, hotelTranslate, hotelHumanChat, simplify, initialQuestions, guestGuide } from '../services/bagong.js';\n"
       ],
       [
         9140,
         9140,
-        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
+        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\n// Keep the tenant on the host's tracked Gemini client and privacy gateway.\nfunction hotelModel(req,feature){\n return async (systemInstruction,input,responseSchema)=>{\n  const quota=consumeLiveGrantQuota({ip:req.ip||'unknown',tenantCode:HOTEL+':'+feature,sessionId:req.body.sessionId});\n  if(!quota.allowed)throw Error('Hotel model quota');\n  const genAI = new GoogleGenerativeAI(config.gemini.apiKey);\n  const model=genAI.getGenerativeModel({model:config.gemini.model,systemInstruction});\n  if(!model.__timuxUsageTracked)throw Error('Privacy gateway unavailable');\n  const result=await withAiUsageContext({tenantId:HOTEL,feature},()=>model.generateContent({\n    contents:[{role:'user',parts:[{text:JSON.stringify(input)}]}],\n    generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema,maxOutputTokens:2048}\n  },{timeout:7500}));\n  return JSON.parse(result.response.text());\n };\n}\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/bagong-translate' && req.method==='POST'){\n    return hotelTranslate({req,res,db:prisma,model:hotelModel(req,'bagong_translation')})\n     .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
       ],
       [
         71196,
@@ -913,7 +923,7 @@
       [
         84955,
         84955,
-        "if(tenantCode===HOTEL){\n    if(req.persistConversation===false || !req.app) return res.status(403).json({success:false});\n    return hotelChat({req,res,db:prisma,sessionId,notify:broadcastNewMessage});\n  }"
+        "if(tenantCode===HOTEL){\n    if(req.persistConversation===false || !req.app) return res.status(403).json({success:false});\n    return hotelChat({req,res,db:prisma,sessionId,notify:broadcastNewMessage,\n      model:hotelModel(req,'bagong_understanding'),state:getWidgetSessionState(widgetSessionId),learn:recordLearningEvent});\n  }"
       ],
       [
         204517,
@@ -957,7 +967,7 @@
   },
   "backend/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "bdbba478561aeb02d0369b9cf1a99459aba9323d0ac4a4d0c05ee541fe094dea",
+    "result": "32fa6842abb1e8a64788dd19ec49cd3a26181fa86125c366cba0caf4d0c96bbe",
     "edits": [
       [
         3664,
@@ -1052,7 +1062,7 @@
       [
         88612,
         88612,
-        "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          var topic=window.bagongTopic(text,lang);\n          if(!topic||window.bagongQuestions.wantsHuman(topic))return;\n          addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:topic})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          if(result.intent==='HOTEL_FAQ')window.BagongUI.answer(el,result);\n          return result.reply;\n        }\n      });\n    }\n"
+        "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          if(!text||window.bagongQuestions.wantsHuman(text))return;\n          var guestNode=addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:text,lang:lang,hotelVoice:true})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          window.BagongUI.answer(el,result,guestNode);\n          return result.reply;\n        }\n      });\n    }\n"
       ],
       [
         94534,
@@ -1092,7 +1102,7 @@
       [
         110003,
         110003,
-        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongVoice?.setPlayer?.(playHotelClip);\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
+        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongVoice?.setPlayer?.(playHotelClip);\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active(),\n          renderMessageContent,async function(lines,lang){\n            const response=await fetch(config.apiBase+'/api/widget/bagong-translate',{\n              method:'POST',headers:{'Content-Type':'application/json'},\n              body:JSON.stringify({tenantCode:config.tenantCode,sessionId,lines,lang})\n            });\n            if(!response.ok)throw Error('Translation unavailable');\n            return (await response.json()).lines;\n          });\n      }\n"
       ],
       [
         111164,
@@ -1152,22 +1162,32 @@
       [
         142836,
         142836,
-        "    if(config.tenantCode==='cs_bagong' && !isTransferred){\n      // The automated FAQ only receives a public topic.\n      message=window.bagongTopic?.(message,window.BagongUI?.language()) || 'Other enquiry';\n    }\n"
+        "    var guestLanguage=config.tenantCode==='cs_bagong'?window.BagongUI?.language():undefined;\n"
       ],
       [
         143218,
         143218,
-        "      if(config.tenantCode==='cs_bagong'){\n        var receipt=document.createElement('small');\n        receipt.style.cssText='display:block;font-size:12px;margin-top:4px;white-space:normal';\n        receipt.setAttribute('role','status');\n        receipt.textContent=uiText('发送中…','Sending…');\n        userEl.appendChild(receipt);\n        var controller=new AbortController();\n        var deadline=setTimeout(function(){controller.abort()},12000);\n        fetch(config.apiBase+'/api/widget/human-chat',{\n          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,\n          body:JSON.stringify({tenantCode:config.tenantCode,message:message,sessionId:sessionId})\n        }).then(async function(r){\n          if(r.status===409){\n            receipt.textContent=uiText('未送达：请重新转人工。','Not sent. Please reconnect to a live agent.');\n            isTransferred=false; stopPolling(); lastPolledAt=null;\n            return;\n          }\n          if(r.status===422){\n            receipt.textContent=uiText('未发送，请勿提供证件信息。','Not sent. Do not share ID details.');\n            return;\n          }\n          var ack=await r.json();\n          if(!r.ok||!ack.success||!ack.messageId)throw Error('unconfirmed');\n          receipt.textContent=ack.status==='WAITING'?uiText('已加入队列，等待接取','Queued for an agent'):uiText('已发送，未确认已读','Sent · no read receipt');\n        }).catch(function(){\n          receipt.textContent=uiText('未确认送达，请检查网络后重试。','Delivery unconfirmed. Check your connection and retry.');\n          if(!messageInput.value && isTransferred)messageInput.value=message;\n        }).finally(function(){\n          clearTimeout(deadline);sendButton.disabled=false;phoneModeProcessing=false;\n          if(micButton)micButton.disabled=false;\n        });\n        return;\n      }\n"
+        "      if(config.tenantCode==='cs_bagong'){\n        var receipt=document.createElement('small');\n        receipt.style.cssText='display:block;font-size:12px;margin-top:4px;white-space:normal';\n        receipt.setAttribute('role','status');\n        receipt.textContent=uiText('发送中…','Sending…');\n        userEl.appendChild(receipt);\n        var controller=new AbortController();\n        var deadline=setTimeout(function(){controller.abort()},12000);\n        fetch(config.apiBase+'/api/widget/human-chat',{\n          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,\n          body:JSON.stringify({tenantCode:config.tenantCode,message:message,sessionId:sessionId})\n        }).then(async function(r){\n          if(r.status===409){\n            receipt.textContent=uiText('未送达：请重新转人工。','Not sent. Please reconnect to a live agent.');\n            isTransferred=false; stopPolling(); lastPolledAt=null;\n            return;\n          }\n          if(r.status===422){\n            receipt.textContent=uiText('未发送，请勿提供证件信息。','Not sent. Do not share ID details.');\n            return;\n          }\n          var ack=await r.json();\n          if(!r.ok||!ack.success||!ack.messageId)throw Error('unconfirmed');\n          receipt.textContent=ack.status==='WAITING'?uiText('已加入队列，等待接取','Queued for an agent'):uiText('已发送，未确认已读','Sent · no read receipt');\n          window.BagongUI?.delivered(userEl);\n        }).catch(function(){\n          receipt.textContent=uiText('未确认送达，请检查网络后重试。','Delivery unconfirmed. Check your connection and retry.');\n          if(!messageInput.value && isTransferred)messageInput.value=message;\n        }).finally(function(){\n          clearTimeout(deadline);sendButton.disabled=false;phoneModeProcessing=false;\n          if(micButton)micButton.disabled=false;\n        });\n        return;\n      }\n"
+      ],
+      [
+        144503,
+        144503,
+        "          lang: guestLanguage,\n"
       ],
       [
         145154,
         145188,
-        "var answerNode=addMessage(data.reply, 'assistant');\n        if(config.tenantCode==='cs_bagong' && data.intent==='HOTEL_FAQ')window.BagongUI?.answer(answerNode,data"
+        "var answerNode=addMessage(data.reply, 'assistant');\n        if(config.tenantCode==='cs_bagong')window.BagongUI?.answer(answerNode,data,userEl"
       ],
       [
         145770,
         145770,
         "            if(config.tenantCode==='cs_bagong') return;\n"
+      ],
+      [
+        152545,
+        152545,
+        "      if(config.tenantCode==='cs_bagong')window.BagongUI?.remember?.(el,content,role);\n"
       ],
       [
         152914,
