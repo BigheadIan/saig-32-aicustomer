@@ -1,10 +1,14 @@
 (()=>{
   const $=s=>document.querySelector(s), panel=$('#voicePanel'), mic=$('#voiceMic');
-  const synth=window.speechSynthesis;
+  let synth;
+  try { synth=window.speechSynthesis } catch {}
+  let playClip=null;
+  const library=window.BagongAudio||{};
+  const clipFor=(text,code)=>library[code]?.clips[text.split('\n')[0].trim()];
   const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
   const choose=(zh,en)=>window.BagongUI.language()==='en'?en:zh;
   const pause=ms=>new Promise(done=>setTimeout(done,ms));
-  const voices=()=>synth?.getVoices()||[];
+  const voices=()=>{try{return synth?.getVoices()||[]}catch{return []}};
   voices(); // start asynchronous enumeration before the first tap
   let job=null,call=null,turn=null;
   function pick(code){
@@ -16,18 +20,28 @@
   }
   function silence(){
     if(!job)return;
-    const old=job;job=null;clearTimeout(old.timer);old.done(false);synth?.cancel();
+    const old=job;job=null;clearTimeout(old.timer);old.done(false);old.cancel?.();if(old.utter)synth?.cancel();
   }
   // Only public FAQ text and fixed system prompts go to the speech synthesizer.
   async function read(text,code){
     silence();
-    if(!synth||!window.SpeechSynthesisUtterance)return false;
+    const clip=clipFor(text,code);
     const line=text.split(/\r?\n/).filter(s=>!(/^(?:https?:|出处|出處|另见|Source:|Further reading:)/i.test(s.trim()))).join(' ').replace(/https?:\/\/\S+/g,'').trim();
     if(!line)return false;
     return new Promise(resolve=>{
       const item={done:resolve};job=item;
       const finish=ok=>{if(job!==item)return;clearTimeout(item.timer);job=null;resolve(ok)};
       const play=async()=>{
+        if(clip&&playClip){
+          // The first call runs in the click handler, before any await (mobile autoplay).
+          const ok=await new Promise(done=>{
+            try{item.cancel=playClip(clip,done)}catch{done(false)}
+          });
+          if(job!==item)return;
+          item.cancel=null;
+          if(ok)return finish(true);
+        }
+        if(!synth||!window.SpeechSynthesisUtterance)return finish(false);
         for(let i=0;i<8&&!voices().length&&job===item;i++)await pause(80);
         if(job!==item)return;
         const voice=pick(code);
@@ -82,7 +96,12 @@
     else if(reason==='no-speech')state('error','没听清，请重试。也可在右上角切换语言。','I didn’t catch that. Retry or change the language above.');
     else if(reason==='unsupported')state('error','当前浏览器不支持语音识别，请改用文字。','Speech recognition is unavailable in this browser. End the call to type.');
     else if(reason==='privacy')state('error','请不要说出证件信息，请换个说法。','Please leave out ID details and try again.');
-    else if(reason==='playback')state('error','回答已显示，朗读不可用。请检查设备声音设置。','The answer is on screen. Audio failed. Check your sound settings.');
+    else if(reason==='playback'){
+      state('error','声音未播放。请点「重新播放」，或挂断后使用文字。','Audio did not start. Tap Replay, or end the call to type.');
+      mic.textContent=choose('重新播放','Replay');
+    }
+    else if(reason==='language-not-supported')state('error','浏览器不支持当前识别语言，请切换语言或改用文字。','This speech recognition language is unavailable. Switch languages or type.');
+    else if(reason==='permission-timeout')state('error','还没收到麦克风许可。请允许浏览器使用麦克风后重试。','Still waiting for microphone permission. Allow access and retry.');
     else state('error','语音暂不可用，请检查网络或麦克风后重试。','Voice unavailable. Check your microphone or connection and retry.');
   }
   async function heard(t,text){
@@ -102,24 +121,40 @@
       const answer=await call.ask(text,code,t.controller.signal);
       clearTimeout(t.timer);if(t!==turn)return;
       if(!answer)return failed(t,'network');
-      state('speaking','正在朗读，结束后会继续听您说。','Speaking. I’ll listen again after the answer.');
-      const ok=await read(answer,code);
-      if(turn!==t)return;
-      if(!ok)return failed(t,'playback');
-      await pause(380);if(turn===t)listen();
+      await sayThenListen(answer,code,false);
     }catch{failed(t,'network')}
+  }
+  async function sayThenListen(text,code,greeting){
+    if(!call||call.humanOnly)return;
+    stop();
+    const t={controller:new AbortController()};turn=t;
+    call.replay={text,code,greeting};
+    if(greeting)state('greeting',text,text);
+    else state('speaking','正在朗读，结束后会继续听您说。','Speaking. I’ll listen again after the answer.');
+    const ok=await read(text,code);
+    if(turn!==t)return;
+    if(!ok)return failed(t,'playback');
+    call.replay=null;
+    await pause(280);
+    if(turn===t)listen();
+  }
+  function greet(){
+    const code=window.BagongUI.language();
+    const text=library[code]?.greeting||choose('您好，欢迎致电巴公房子。请问有什么可以帮您？','Welcome to Bagong House. How can I help you today?');
+    sayThenListen(text,code,true);
   }
   async function listen(){
     if(!call||call.humanOnly)return;
     stop();
     const t={controller:new AbortController()};turn=t;
     if(!Rec||!navigator.mediaDevices?.getUserMedia)return failed(t,'unsupported');
-    state('connecting','正在准备麦克风…','Preparing your microphone…');
+    state('connecting','请允许浏览器使用麦克风…','Allow microphone access to ask your question…');
+    t.timer=setTimeout(()=>failed(t,'permission-timeout'),15000);
     try{
       const rec=new Rec();t.rec=rec;
       rec.lang=choose('zh-CN','en-US');rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
       if(Rec.available&&'processLocally' in rec){
-        const result=await Rec.available({langs:[rec.lang],processLocally:true}).catch(()=>null);
+        const result=await Promise.race([Rec.available({langs:[rec.lang],processLocally:true}).catch(()=>null),pause(700)]);
         if(t!==turn)return;
         if(result==='available')rec.processLocally=true;
       }
@@ -130,7 +165,7 @@
       rec.onresult=e=>{const last=e.results[e.resultIndex||0];if(last?.isFinal!==false)heard(t,last?.[0]?.transcript?.trim()||'')};
       rec.onerror=e=>failed(t,e.error);
       rec.onend=()=>{if(!t.handled)failed(t,'no-speech')};
-      t.timer=setTimeout(()=>failed(t,'no-speech'),30000);
+      clearTimeout(t.timer);t.timer=setTimeout(()=>failed(t,'no-speech'),30000);
       // Newer browsers use our live audio track; older engines open their own mic.
       try{rec.start(stream.getAudioTracks()[0])}catch(e){if(e.name!=='TypeError')throw e;rec.start()}
     }catch(e){failed(t,e.name)}
@@ -138,16 +173,21 @@
   function changeLanguage(){
     if(!call)return;
     if(call.humanOnly)return state('paused','已在人工对话中，需要通话请点“转人工”。','You are in live chat. Tap Live agent to call.');
+    call.replay=null;
     if(panel.dataset.state==='paused')return state('paused','已暂停','Paused');
-    listen();
+    greet();
   }
   function open(options){
     close();call=options;
     document.body.dataset.voice='ai';panel.hidden=false;
     if(call.humanOnly)return changeLanguage();
-    listen();
+    greet();
   }
   mic.onclick=()=>{
+    if(!turn&&call?.replay){
+      const {text,code,greeting}=call.replay;
+      return sayThenListen(text,code,greeting);
+    }
     if(!turn)return listen();
     stop();state('paused','已暂停，麦克风已关闭。','Paused. The microphone is off.');
   };
@@ -155,5 +195,5 @@
   $('#voiceHuman').onclick=transfer;
   window.addEventListener('pagehide',close);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)close()});
-  window.BagongVoice={open,close,active:()=>!!call,read,silence,changeLanguage};
+  window.BagongVoice={setPlayer:player=>{playClip=player},open,close,active:()=>!!call,read,silence,changeLanguage};
 })();

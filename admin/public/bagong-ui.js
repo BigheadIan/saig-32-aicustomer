@@ -27,7 +27,7 @@
       voice.read(text,code).then(success=>{
         if(current?.button!==btn)return;
         current=null;btn.textContent=label;
-        if(!success)note(code==='en'?'English audio unavailable. Check your sound settings or try another browser.':'无法朗读，请检查声音设置或更换浏览器。');
+        if(!success)note(code==='en'?'Could not play audio. Tap Listen to retry.':'未能播放，请点朗读重试。');
       });
     };
     el.append(btn);

@@ -1,7 +1,7 @@
 {
   "admin/public/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "61e54e215aaacea424fc11d06adff0836ad0a6ceb1d70fb8ed6b1f4983a56a21",
+    "result": "bdbba478561aeb02d0369b9cf1a99459aba9323d0ac4a4d0c05ee541fe094dea",
     "edits": [
       [
         3664,
@@ -54,6 +54,46 @@
         "    if(config.tenantCode==='cs_bagong')return;\n"
       ],
       [
+        62950,
+        62950,
+        ", clip"
+      ],
+      [
+        63460,
+        63499,
+        "clip && !isCurrentLivePhoneCall(callId)) return;\n      if (clip) { onDone(reason === 'ended'); return; }"
+      ],
+      [
+        63779,
+        63779,
+        "clip && !"
+      ],
+      [
+        64063,
+        64063,
+        "clip && !"
+      ],
+      [
+        64338,
+        64375,
+        "clip ? 1 : (Number(config.voicePlaybackRate) || 1)"
+      ],
+      [
+        65016,
+        65016,
+        "    return function() { finish('cancelled'); };\n  }\n\n  // Keep hotel greetings, read-aloud and voice replies on the same unlocked\n  // output, decoder, gain and playback watchdog as a Live call's opening.\n  function playHotelClip(clip, done) {\n    var url = config.apiBase + '/bagong-audio/' + clip.file;\n    var cancelled = false, bytesForRetry = null, stopMedia = null;\n    // Some mobile webviews allow media playback but not Web Audio.\n    function media(src, cleanup) {\n      var audio = new Audio();\n      var timer, finished = false;\n      function finish(ok) {\n        if (finished) return;\n        finished = true;\n        clearTimeout(timer);\n        audio.onended = audio.onerror = audio.onplaying = null;\n        audio.pause();\n        audio.removeAttribute('src');\n        if (cleanup) URL.revokeObjectURL(src);\n        done(ok);\n      }\n      audio.onplaying = function() {\n        clearTimeout(timer);\n        timer = setTimeout(function(){ finish(false); }, 90000);\n      };\n      timer = setTimeout(function(){ finish(false); }, LIVE_GREETING_FETCH_TIMEOUT_MS);\n      audio.onended = function(){ finish(true); };\n      audio.onerror = function(){ finish(false); };\n      audio.src = src;\n      try { Promise.resolve(audio.play()).catch(function(){ finish(false); }); }\n      catch(e) { finish(false); }\n      return function(){ finish(false); };\n    }\n    try { primeLivePhonePlayback(true); }\n    catch(e) { return media(url, false); }\n    var controller = new AbortController();\n    var data = fetch(url, {\n      cache: 'force-cache', signal: controller.signal\n    }).then(async function(response) {\n      if (!response.ok) throw Error('Audio unavailable');\n      var bytes = await response.arrayBuffer();\n      if (window.crypto && crypto.subtle) {\n        var digest = await crypto.subtle.digest('SHA-256', bytes);\n        var hex = Array.from(new Uint8Array(digest), function(n) {return n.toString(16).padStart(2,'0')}).join('');\n        if (hex !== clip.sha256) throw Error('Audio mismatch');\n      }\n      bytesForRetry = new Blob([bytes], {type:'audio/mpeg'});\n      return bytes;\n    });\n    var stop = playLivePhoneGreeting(data, null, function(ok) {\n      controller.abort();\n      if (!ok && bytesForRetry && !cancelled) {\n        try { stopMedia = media(URL.createObjectURL(bytesForRetry), true); return; } catch(e) {}\n      }\n      done(ok);\n    }, true);\n    return function(){ cancelled = true; stop(); if (stopMedia) stopMedia(); };\n"
+      ],
+      [
+        66864,
+        66864,
+        "clipOnly"
+      ],
+      [
+        67215,
+        67215,
+        "if (!clipOnly) "
+      ],
+      [
         88612,
         88612,
         "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          var topic=window.bagongTopic(text,lang);\n          if(!topic||window.bagongQuestions.wantsHuman(topic))return;\n          addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:topic})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          if(result.intent==='HOTEL_FAQ')window.BagongUI.answer(el,result);\n          return result.reply;\n        }\n      });\n    }\n"
@@ -96,7 +136,7 @@
       [
         110003,
         110003,
-        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
+        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongVoice?.setPlayer?.(playHotelClip);\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
       ],
       [
         111164,
@@ -127,6 +167,11 @@
         129366,
         129366,
         "    if (config.tenantCode === 'cs_bagong') {\n      messageInput.placeholder = '勿填证件 / No ID';\n      messageInput.autocomplete = 'off'; messageInput.maxLength = 400;\n    }\n"
+      ],
+      [
+        129782,
+        129782,
+        "config.tenantCode === 'cs_bagong' || "
       ],
       [
         130303,
@@ -912,7 +957,7 @@
   },
   "backend/widget.js": {
     "base": "2041bfb95c897464d7e10f052b6007e52a3395a4c2c76a22d30b16090c046f00",
-    "result": "61e54e215aaacea424fc11d06adff0836ad0a6ceb1d70fb8ed6b1f4983a56a21",
+    "result": "bdbba478561aeb02d0369b9cf1a99459aba9323d0ac4a4d0c05ee541fe094dea",
     "edits": [
       [
         3664,
@@ -965,6 +1010,46 @@
         "    if(config.tenantCode==='cs_bagong')return;\n"
       ],
       [
+        62950,
+        62950,
+        ", clip"
+      ],
+      [
+        63460,
+        63499,
+        "clip && !isCurrentLivePhoneCall(callId)) return;\n      if (clip) { onDone(reason === 'ended'); return; }"
+      ],
+      [
+        63779,
+        63779,
+        "clip && !"
+      ],
+      [
+        64063,
+        64063,
+        "clip && !"
+      ],
+      [
+        64338,
+        64375,
+        "clip ? 1 : (Number(config.voicePlaybackRate) || 1)"
+      ],
+      [
+        65016,
+        65016,
+        "    return function() { finish('cancelled'); };\n  }\n\n  // Keep hotel greetings, read-aloud and voice replies on the same unlocked\n  // output, decoder, gain and playback watchdog as a Live call's opening.\n  function playHotelClip(clip, done) {\n    var url = config.apiBase + '/bagong-audio/' + clip.file;\n    var cancelled = false, bytesForRetry = null, stopMedia = null;\n    // Some mobile webviews allow media playback but not Web Audio.\n    function media(src, cleanup) {\n      var audio = new Audio();\n      var timer, finished = false;\n      function finish(ok) {\n        if (finished) return;\n        finished = true;\n        clearTimeout(timer);\n        audio.onended = audio.onerror = audio.onplaying = null;\n        audio.pause();\n        audio.removeAttribute('src');\n        if (cleanup) URL.revokeObjectURL(src);\n        done(ok);\n      }\n      audio.onplaying = function() {\n        clearTimeout(timer);\n        timer = setTimeout(function(){ finish(false); }, 90000);\n      };\n      timer = setTimeout(function(){ finish(false); }, LIVE_GREETING_FETCH_TIMEOUT_MS);\n      audio.onended = function(){ finish(true); };\n      audio.onerror = function(){ finish(false); };\n      audio.src = src;\n      try { Promise.resolve(audio.play()).catch(function(){ finish(false); }); }\n      catch(e) { finish(false); }\n      return function(){ finish(false); };\n    }\n    try { primeLivePhonePlayback(true); }\n    catch(e) { return media(url, false); }\n    var controller = new AbortController();\n    var data = fetch(url, {\n      cache: 'force-cache', signal: controller.signal\n    }).then(async function(response) {\n      if (!response.ok) throw Error('Audio unavailable');\n      var bytes = await response.arrayBuffer();\n      if (window.crypto && crypto.subtle) {\n        var digest = await crypto.subtle.digest('SHA-256', bytes);\n        var hex = Array.from(new Uint8Array(digest), function(n) {return n.toString(16).padStart(2,'0')}).join('');\n        if (hex !== clip.sha256) throw Error('Audio mismatch');\n      }\n      bytesForRetry = new Blob([bytes], {type:'audio/mpeg'});\n      return bytes;\n    });\n    var stop = playLivePhoneGreeting(data, null, function(ok) {\n      controller.abort();\n      if (!ok && bytesForRetry && !cancelled) {\n        try { stopMedia = media(URL.createObjectURL(bytesForRetry), true); return; } catch(e) {}\n      }\n      done(ok);\n    }, true);\n    return function(){ cancelled = true; stop(); if (stopMedia) stopMedia(); };\n"
+      ],
+      [
+        66864,
+        66864,
+        "clipOnly"
+      ],
+      [
+        67215,
+        67215,
+        "if (!clipOnly) "
+      ],
+      [
         88612,
         88612,
         "    if (config.tenantCode === 'cs_bagong') {\n      if (humanVoice || isPhoneMode || phoneHangupPending) return;\n      if (!window.BagongVoice || !window.BagongUI) return addMessage('请刷新后重试 / Please reload the page.', 'assistant');\n      if (sendButton.disabled) return;\n      window.BagongUI.stopReading();\n      dismissSuggestedQuestions();\n      return window.BagongVoice.open({\n        canCall:config.humanVoiceEnabled,\n        humanOnly:isTransferred,\n        transfer:function(){\n          if(config.humanVoiceEnabled&&!humanVoice)startHumanVoice();\n        },\n        ask:async function(text,lang,signal){\n          if(isTransferred||humanVoice||window.bagongQuestions.privateText(text))return;\n          var topic=window.bagongTopic(text,lang);\n          if(!topic||window.bagongQuestions.wantsHuman(topic))return;\n          addMessage(text,'user');\n          var response=await fetch(config.apiBase+'/api/widget/chat',{\n            method:'POST',headers:{'Content-Type':'application/json'},signal:signal,\n            body:JSON.stringify({tenantCode:config.tenantCode,sessionId:sessionId,message:topic})\n          });\n          var result=await response.json();\n          if(signal.aborted||isTransferred||!response.ok||!result.success||!result.reply||result.transferToHuman)return;\n          var el=addMessage(result.reply,'assistant');\n          if(result.intent==='HOTEL_FAQ')window.BagongUI.answer(el,result);\n          return result.reply;\n        }\n      });\n    }\n"
@@ -1007,7 +1092,7 @@
       [
         110003,
         110003,
-        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
+        "      if(config.tenantCode==='cs_bagong' && window.BagongUI){\n        window.BagongVoice?.setPlayer?.(playHotelClip);\n        window.BagongUI.init(chatWindow,config,renderSuggestedQuestions,()=>isTransferred||isPhoneMode||window.BagongVoice?.active());\n      }\n"
       ],
       [
         111164,
@@ -1038,6 +1123,11 @@
         129366,
         129366,
         "    if (config.tenantCode === 'cs_bagong') {\n      messageInput.placeholder = '勿填证件 / No ID';\n      messageInput.autocomplete = 'off'; messageInput.maxLength = 400;\n    }\n"
+      ],
+      [
+        129782,
+        129782,
+        "config.tenantCode === 'cs_bagong' || "
       ],
       [
         130303,

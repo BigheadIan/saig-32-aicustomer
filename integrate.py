@@ -28,10 +28,27 @@ for name,item in json.loads((here/'integration.json').read_text()).items():
     data=text.encode()
     if sha256(data).hexdigest()!=item['result']:raise SystemExit('Invalid result: '+name)
     writes[path]=data
-for name in ['admin/public/bagong.html','admin/public/bagong-locale.js','admin/public/bagong-ui.js','admin/public/bagong-voice.js','admin/public/bagong-widget-test.html','backend/scripts/testBagongSuggestions.mjs','backend/scripts/upgradeBagong.mjs','scripts/bagong-topics.py','admin/public/bagong-topics.js','backend/scripts/provisionBagong.mjs','backend/data/bagong32.json','backend/src/services/bagong.js']:
+for name in ['admin/public/bagong.html','admin/public/bagong-locale.js','admin/public/bagong-ui.js','admin/public/bagong-voice.js','admin/public/bagong-widget-test.html','backend/scripts/renderBagongAudio.mjs','backend/scripts/testBagongSuggestions.mjs','backend/scripts/upgradeBagong.mjs','scripts/bagong-topics.py','admin/public/bagong-topics.js','backend/scripts/provisionBagong.mjs','backend/data/bagong32.json','backend/src/services/bagong.js']:
     path=target(name)
     if path.exists(): raise SystemExit('Already exists: '+name)
     writes[path]=expand((here/name).read_text()).encode()
+audio='admin/public/bagong-audio/'
+manifest=(here/audio/'index.js').read_bytes()
+index=json.loads(manifest.decode().removeprefix('window.BagongAudio=').rstrip(';\n'))
+assets={'index.js':manifest}
+for lang in ('zh','en'):
+    for clip in index[lang]['clips'].values():
+        name=clip['file']
+        if not (Path(name).name==name and name.startswith(lang+'-') and name.endswith('.mp3')):
+            raise SystemExit('Invalid audio path')
+        data=(here/audio/name).read_bytes()
+        if sha256(data).hexdigest()!=clip['sha256']:raise SystemExit('Invalid audio: '+name)
+        assets[name]=data
+if len(assets)!=93:raise SystemExit('Incomplete audio library')
+for name,data in assets.items():
+    path=target(audio+name)
+    if path.exists():raise SystemExit('Already exists: '+name)
+    writes[path]=data
 if args.apply:
     for p,data in writes.items():
         p.parent.mkdir(parents=True,exist_ok=True)
