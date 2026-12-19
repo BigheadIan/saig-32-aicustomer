@@ -12,7 +12,7 @@
 
 [住客入口](https://ai-customer-service.timux.site/bagong.html) · [客服登录](https://ai-customer-service.timux.site/login?tenant=cs_bagong) · [平台操作与完整验收时间轴](docs/review/README.md)
 
-**当前版本：试用版。** 住宿政策为示例，服务单不直连真实酒店前台，也不会自动预订、扣费、批准延迟退房或安排车辆。工作台画面来自实际平台代码的隔离测试，含尚未上线的新版案件流程。
+**体验范围。** 影片展示平台集成版，在线示范站的功能以站内入口为准。住宿政策为示例，服务单不直连酒店前台，也不会自动预订、扣费、批准延迟退房或安排车辆。
 
 ## 一键本地体验
 
@@ -23,7 +23,7 @@
 - **Node.js 24+**：在仓库目录运行 `npm start` 或 `node start.mjs`。Windows 可双击 `start.cmd`，macOS 可执行 `./start.command`。
 - **Docker Compose**：运行 `docker compose up --build`。停止后运行 `docker compose down`。
 
-打开 [住客页](http://127.0.0.1:3200/) 和 [单机演练页](http://127.0.0.1:3200/desk)。地址仅在启动后可用。请只使用虚构资料；单机演练页供单机演练，无生产登录，不对公网开放。服务单保存在 SQLite，停止再启动后仍可查。
+打开 [住客页](http://127.0.0.1:3200/) 和 [单机演练页](http://127.0.0.1:3200/desk)。地址仅在启动后可用。请只使用虚构资料；单机演练页无需登录，仅限本机使用。服务单保存在 SQLite，停止再启动后仍可查。
 
 **两分钟体验：**
 
