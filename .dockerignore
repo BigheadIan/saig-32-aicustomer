@@ -8,3 +8,4 @@
 !admin/public/bagong-topics.js
 !backend/data/bagong32.json
 !backend/src/services/bagongRequests.mjs
+!backend/preview-store.mjs
