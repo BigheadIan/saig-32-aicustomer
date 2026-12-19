@@ -14,28 +14,45 @@
 
 ## 一键本地体验
 
-无需 API Key、数据库或安装 npm 依赖。下载或克隆仓库后，任选一种方式：
+无需 API Key，不用另外安装数据库或 npm 依赖。下载或克隆仓库后，任选一种方式：
 
-- **Node.js 20+**：在仓库目录运行 `npm start` 或 `node start.mjs`。Windows 可双击 `start.cmd`，macOS 可执行 `./start.command`。
+- **Node.js 24+**：在仓库目录运行 `npm start` 或 `node start.mjs`。Windows 可双击 `start.cmd`，macOS 可执行 `./start.command`。
 - **Docker Compose**：运行 `docker compose up --build`。停止后运行 `docker compose down`。
 
-打开 [住客页](http://127.0.0.1:3200/) 和 [本地客服台](http://127.0.0.1:3200/desk)。地址仅在启动后可用。请只使用虚构资料；本地客服台供单机演练，无生产登录，不对公网开放。停止进程即清空服务单。
+打开 [住客页](http://127.0.0.1:3200/) 和 [本地客服台](http://127.0.0.1:3200/desk)。地址仅在启动后可用。请只使用虚构资料；本地客服台供单机演练，无生产登录，不对公网开放。服务单保存在 SQLite，停止再启动后仍可查。
 
 **两分钟体验：**
 
 1. 住客页输入 “Could I get two towels?”，点 **Request service**。检查数量为 2，选择在大堂交接，核对后确认提交。
 2. 客服台点击「接单」，填写 “Your towels are ready in the lobby.”，确认后标记已处理。
 3. 回到住客页打开「我的进度」，查看同一单号的回复。页面恢复前台时会刷新，也可以手动刷新。
-4. 试试「客服留言」与「设施报修」。住客可以只咨询而不提交；断网时未确认送达的请求可用原单号重试。
+4. 点击「人工客服 / Live agent」，在本地客服台点「接取文字客服」，住客发问，客服输入回复并发送。住客可结束对话；无人接取时可选「住客服务 · 留言」。
+5. 停止再启动，核对启动日志里的服务单数量。用同一浏览器查看原单号和回复；Docker 使用命名卷，普通 `docker compose down` 保留数据。
 
 | 能力 | 本地体验 | 集成到客服平台后 |
 | --- | --- | --- |
 | 44 个主题、88 条中英回答 | 本地规则匹配 | 已发布资料 + Gemini 理解与跨语言追问 |
-| 服务单、留言、回复与进度 | 本机内存，模拟坐席 | 数据库、坐席权限、并发接单保护、站内提醒 |
+| 服务单、留言、回复与进度 | SQLite 持久化，单机客服台 | 数据库、坐席权限、并发接单保护、站内提醒 |
 | 亮暗主题 | 住客与模拟客服台 | 住客、问答浮窗、专属登录及工作台 |
-| 真人对话、双向翻译、语音 | 不调用 | 按平台配置和浏览器能力提供 |
+| 一键转人工 | 两个页面实际收发，测试人员接取 | 登录坐席接取与回复 |
+| 双向翻译、语音 | 不调用 | 按平台配置和浏览器能力提供 |
 
 [住客在线示范](https://ai-customer-service.timux.site/bagong.html) · [双语知识库与浮窗](https://ai-customer-service.timux.site/bagong-widget-test.html) · [亮暗主题对比](docs/integration.md#亮色与暗色)
+
+## 工程审查与复现
+
+- **前端**：[住客页](demo/guest.js)与[客服台](demo/desk.js)分别通过 JSON 接口访问后端，手机端可切中英文与明暗主题。无需浏览器插件。
+- **后端**：[Node HTTP 服务](start.mjs)处理请求、同源校验和浏览器归属；[SQLite 数据层](backend/preview-store.mjs)用参数化查询和事务读写服务单、接待会话和消息。完整平台另用 React、Express、PostgreSQL 与 WebSocket。
+- **数据**：Node 在 `.local/bagong.sqlite` 自动建表；[容器](compose.yaml)使用独立的 `bagong-data` 卷，两种启动方式不共享数据。浏览器凭证有效期为 24 小时，清除凭证不删除历史工单。人工文字对话结束时删除该会话和消息。只用模拟资料，不提供证件上传。
+- **部署**：[Dockerfile](Dockerfile)以非特权账号启动，端口只映射至本机。不要把没有生产鉴权的本地客服台发布到公网。[独立在线示范地址](https://ai-customer-service.timux.site/bagong.html)为平台版本，更新节奏与本地版不同。
+- **项目管理**：用 [Git 提交记录](https://github.com/BigheadIan/saig-32-aicustomer/commits/main/)跟踪独立变更；[Actions](https://github.com/BigheadIan/saig-32-aicustomer/actions)核验密钥、题库、服务单、SQLite 重开、评测与启动。住宿资料由[核对表](docs/hotel-review.csv)跟踪核定状态，未核定前按示例处理。
+- **复测**：核对 [20 道改写题](cases.json)预期主题及答案关键词；换问法另测。先用「人工客服」让两端互发文字，再确认同一单号重启后可查。不要把自动匹配率当成人工验收成绩。
+
+## 模型来源与资料引用
+
+本地体验使用规则和 [44 组中英文资料](backend/data/bagong32.json)，无需调用外部模型。历史资料如[武汉市政府转载《长江日报》](https://www.wuhan.gov.cn/zjwh/whly/202205/t20220524_1976148.shtml)，保留原文链接、日期和发布方；住宿时段为自拟说明。
+
+完整平台的文字理解和翻译由 [Google Gemini 2.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite) 提供，使用[服务端适配器](backend/src/services/bagongModel.js)。统计窗口内成功的大模型请求 25 次，问答理解占 92%，聊天记录翻译占 8%（含 11 次测试）。[完整口径与非测试占比](docs/model-usage.md)。语音输入使用浏览器 [SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)，预生成播报使用 Microsoft Edge TTS 的 Xiaoxiao / Jenny 音色（[微软音色资料](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) · [音频清单](admin/public/bagong-audio/index.js)），不计入上述文字模型分母。
 
 ## 客服第一次值班
 
