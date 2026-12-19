@@ -19,3 +19,7 @@
 .desk article p{white-space:pre-wrap;overflow-wrap:anywhere}
 .desk article h2{margin:8px 0;font-size:18px;color:var(--mint,#266050)}
 .desk textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;margin:0 0 12px}
+.desk .practice{padding:14px 18px;background:var(--card,white);border:1px solid var(--line,#e6d9ca);border-radius:14px}
+.desk .practice summary{cursor:pointer;font-weight:650}
+.desk .practice ol{padding-inline-start:1.5em;margin-bottom:0}
+.desk .practice li+li{margin-top:10px}
