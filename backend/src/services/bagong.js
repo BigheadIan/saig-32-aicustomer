@@ -32,7 +32,7 @@ export function published(row,edition) {
   (row.reviewStatus==='APPROVED' || ((edition===releaseId || (edition===firstEdition && faq.slice(0,64).some(q=>q.faqCode===row.faqCode))) && row.reviewStatus==='PENDING' && digest(JSON.stringify([row.question,row.answer,row.source]))===byCode.get(row.faqCode)));
 }
 const sensitive=/\b(?=[a-z0-9]{7,}\b)(?:[a-z]*\d){3}[a-z0-9]*\b|证件|證件|身[份分][证證]|护照|護照|passport|\bID\b|[0-9]{5}|(?:\d[\s._-]*){6}|@/iu;
-function privateText(text){
+export function privateText(text){
  const filtered=text.normalize('NFKC').replace(/\p{Cf}/gu,'');
  return sensitive.test(filtered) || /证件|證件|身[份分][证證]|[护護]照|passport|(?:\d\D{0,3}){6}/iu.test(filtered.replace(/[\s._-]/g,''));
 }

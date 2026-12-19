@@ -310,12 +310,22 @@
   },
   "admin/src/pages/AgentWorkbench.jsx": {
     "base": "8386be49ebb53059baf20fdccf6a691882999cca6c204de4388d098ee041ccea",
-    "result": "16a50bfd81f548ca2c81b62d3e7af5a20aaeb38baea299150bb3075f7fecede7",
+    "result": "35cef3c35a7ed18e0cb5c2b686f9aa2db688befbbe515d74cb16d858f1cdecc2",
     "edits": [
+      [
+        0,
+        0,
+        "import { GuestTranslation, useDeskDraft } from '@/components/BagongTranslation';\n"
+      ],
       [
         2446,
         2446,
         "  const bagongDesk=user?.workspace?.tenantId==='cs_bagong' || user?.regionId==='cs_bagong_desk';\n"
+      ],
+      [
+        2972,
+        2998,
+        "DraftText] = useState('');\n  const deskDraft = useDeskDraft(bagongDesk ? selectedConversation?.id : null, newMessage, setDraftText);\n  const setNewMessage = bagongDesk ? deskDraft.change : setDraftText"
       ],
       [
         3797,
@@ -373,9 +383,39 @@
         "if (current()) "
       ],
       [
+        32225,
+        32225,
+        " && !e.nativeEvent.isComposing && e.keyCode !== 229"
+      ],
+      [
+        32430,
+        32456,
+        "if (bagongDesk && deskDraft.blocked) return;\n    const outgoing = (bagongDesk ? deskDraft.english : null) ?? newMessage;\n    const hasText = outgoing"
+      ],
+      [
+        33363,
+        33373,
+        "outgoing"
+      ],
+      [
+        33615,
+        33615,
+        "        if (bagongDesk && (!response.data.success || selectedConversationRef.current?.id !== selectedConversation.id)) return;\n"
+      ],
+      [
+        33650,
+        33650,
+        "      if (bagongDesk && selectedConversationRef.current?.id !== selectedConversation.id) return;\n"
+      ],
+      [
         38570,
         38570,
         "data-verbatim={msg.senderType==='CUSTOMER'?true:undefined} "
+      ],
+      [
+        38639,
+        38639,
+        "        {bagongDesk && !isPrevious && msg.senderType === 'CUSTOMER' && msg.contentType === 'TEXT' &&\n          msg.conversationId === selectedConversation?.id && /[a-z]{2}/i.test(msg.content) &&\n          !/\\p{Script=Han}/u.test(msg.content) &&\n          <GuestTranslation key={msg.id} conversationId={msg.conversationId}\n            messageId={msg.id} automatic={msg.id === guestMessageId} />}\n"
       ],
       [
         60213,
@@ -396,6 +436,31 @@
         62762,
         62776,
         "600\" role=\"status\">{bagongDesk ? suggestionNotice || '等待住客提问。' : '等待客戶訊息...'}"
+      ],
+      [
+        70122,
+        70122,
+        "            {bagongDesk && deskDraft.controls(sendingMessage)}\n"
+      ],
+      [
+        71209,
+        71255,
+        "deskDraft.english ?? newMessage}\n                  aria-label={deskDraft.english !== null ? '英文预览' : '输入消息'}\n                  onChange={(e) => deskDraft.english !== null ? deskDraft.edit(e.target.value) :"
+      ],
+      [
+        71685,
+        71685,
+        " || deskDraft.pending"
+      ],
+      [
+        72451,
+        72451,
+        " || deskDraft.blocked}\n                  aria-label={deskDraft.english !== null ? '发送英文' : '发送'"
+      ],
+      [
+        72510,
+        72510,
+        "                  {deskDraft.english !== null && !sendingMessage && <span className=\"mr-1\">发送英文</span>}\n"
       ],
       [
         77595,
@@ -589,8 +654,13 @@
   },
   "backend/src/routes/agent.js": {
     "base": "887b1df533e8126fb4d03b934977c9be580fd043526c2291276b27d4a0302325",
-    "result": "8c3a92953dde552e44f723d165937ab3effcf68389cdb6837a24b03967bc14a8",
+    "result": "2645a7438036242dfa32e571a30310f48b36f84de83fd488e3a67871e7f82456",
     "edits": [
+      [
+        0,
+        0,
+        "import { deskTranslator } from '../services/bagongDeskTranslate.js';\nimport { hotelModel } from '../services/bagongModel.js';\n"
+      ],
       [
         627,
         627,
@@ -600,6 +670,11 @@
         2464,
         2464,
         "user.regionId==='cs_bagong_desk'?'cs_bagong':"
+      ],
+      [
+        52767,
+        52767,
+        "router.post('/conversation/:conversationId/translate', authMiddleware, deskTranslator({\n  db: prisma,\n  getModel: req => hotelModel(req, 'bagong_desk_translation', req.user.userId)\n}));\n\n"
       ],
       [
         53752,
@@ -888,7 +963,7 @@
   },
   "backend/src/routes/widget.js": {
     "base": "baa55ab9c59471d29a55d67a6fd3b7e08dedbb6f6da807ca7953e76b69f0733b",
-    "result": "36f3bdf4a60a26426c7640fa0233a76e6576429b95a4d7798d3411ff028f9319",
+    "result": "00e98cd56703ffb3f8a3763b9582f89365d43a4e44f27d993954e973f5f60a41",
     "edits": [
       [
         8517,
@@ -898,7 +973,7 @@
       [
         9140,
         9140,
-        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\n// Keep the tenant on the host's tracked Gemini client and privacy gateway.\nfunction hotelModel(req,feature){\n return async (systemInstruction,input,responseSchema)=>{\n  const quota=consumeLiveGrantQuota({ip:req.ip||'unknown',tenantCode:HOTEL+':'+feature,sessionId:req.body.sessionId});\n  if(!quota.allowed)throw Error('Hotel model quota');\n  const genAI = new GoogleGenerativeAI(config.gemini.apiKey);\n  const model=genAI.getGenerativeModel({model:config.gemini.model,systemInstruction});\n  if(!model.__timuxUsageTracked)throw Error('Privacy gateway unavailable');\n  const result=await withAiUsageContext({tenantId:HOTEL,feature},()=>model.generateContent({\n    contents:[{role:'user',parts:[{text:JSON.stringify(input)}]}],\n    generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema,maxOutputTokens:2048}\n  },{timeout:7500}));\n  return JSON.parse(result.response.text());\n };\n}\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/bagong-translate' && req.method==='POST'){\n    return hotelTranslate({req,res,db:prisma,model:hotelModel(req,'bagong_translation')})\n     .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
+        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\n// Keep the tenant on the host's tracked Gemini client and privacy gateway.\nimport { hotelModel } from '../services/bagongModel.js';\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/bagong-translate' && req.method==='POST'){\n    return hotelTranslate({req,res,db:prisma,model:hotelModel(req,'bagong_translation')})\n     .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
       ],
       [
         71196,
