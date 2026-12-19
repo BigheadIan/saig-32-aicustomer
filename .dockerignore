@@ -1,0 +1,10 @@
+**
+!start.mjs
+!demo/
+!demo/*
+!admin/public/bagong.html
+!admin/public/bagong-theme.*
+!admin/public/bagong-service.*
+!admin/public/bagong-topics.js
+!backend/data/bagong32.json
+!backend/src/services/bagongRequests.mjs

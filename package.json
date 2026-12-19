@@ -1,0 +1,10 @@
+{
+  "name": "bagong-house-guest-assistant",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node start.mjs",
+    "test": "node test.mjs && node scripts/test-theme.mjs && node scripts/test-service.mjs"
+  }
+}
