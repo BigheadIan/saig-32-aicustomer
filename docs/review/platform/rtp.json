@@ -1,0 +1,67 @@
+[
+  {
+    "time": 1,
+    "guest": {
+      "state": "connected",
+      "received": 147,
+      "sent": 147
+    },
+    "agent": {
+      "state": "connected",
+      "received": 147,
+      "sent": 147
+    }
+  },
+  {
+    "time": 2,
+    "guest": {
+      "state": "connected",
+      "received": 202,
+      "sent": 202
+    },
+    "agent": {
+      "state": "connected",
+      "received": 202,
+      "sent": 202
+    }
+  },
+  {
+    "time": 3,
+    "guest": {
+      "state": "connected",
+      "received": 257,
+      "sent": 257
+    },
+    "agent": {
+      "state": "connected",
+      "received": 257,
+      "sent": 257
+    }
+  },
+  {
+    "time": 4,
+    "guest": {
+      "state": "connected",
+      "received": 331,
+      "sent": 330
+    },
+    "agent": {
+      "state": "connected",
+      "received": 331,
+      "sent": 331
+    }
+  },
+  {
+    "time": 5,
+    "guest": {
+      "state": "connected",
+      "received": 386,
+      "sent": 386
+    },
+    "agent": {
+      "state": "connected",
+      "received": 386,
+      "sent": 386
+    }
+  }
+]

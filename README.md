@@ -1,34 +1,36 @@
 # 巴公房子 · Bagong House AI Concierge
 
-**武汉 · 中英双语住客助手**　|　[Bilingual guide](docs/integration.md#english) · [AI 实测报告](docs/ai-evaluation.md) · [各功能模型与调用占比](docs/model-usage.md) · [平台集成](docs/integration.md)
+**武汉 · 中英双语住客助手**　|　[Bilingual guide](docs/integration.md#english) · [2.5 与 3.5 同卷对照](docs/model-comparison.md) · [AI 实测报告](docs/ai-evaluation.md) · [各功能模型与调用占比](docs/model-usage.md) · [平台集成](docs/integration.md)
 
-**[▶ 下载 4 分 57 秒评审视频（1080p）](https://raw.githubusercontent.com/BigheadIan/saig-32-aicustomer/main/docs/review/Bagong-32.mp4)　·　[一页说明](docs/review/one-page.pdf)　·　[5 张截图与验收时间轴](docs/review/README.md)　·　[20 问逐题记录](docs/review/results.md)**
+**[▶ 下载 9 分 29 秒平台实测影片（1080p）](https://raw.githubusercontent.com/BigheadIan/saig-32-aicustomer/main/docs/review/Bagong-32.mp4)　·　[一页说明](docs/review/one-page.pdf)　·　[5 张截图与验收时间轴](docs/review/README.md)　·　[20 问逐题记录](docs/review/results.md)**
 
-住客问早餐时间时，助手从双语资料中找答案。住客需要两条毛巾时，助手让住客核对数量和交接方式，确认后发给客服。客服接单、回复，住客回到同一浏览器就能看进度。
+住客用英文问退房后能否寄存行李。客服在工作台看到原文、中文译文和知识库建议，核对英文预览后再发送。如果住客想直接通话，网页电话也可以转接在线客服。需要补充毛巾时，住客提交服务单，在手机上查看接单、回复与结案进度。
 
-<p>
-  <img width="237" src="docs/guest-light.png" alt="住客端中文问答与服务入口">
-  <img width="237" src="docs/request-review.png" alt="英文核对两条毛巾和大堂交接">
-  <img width="237" src="docs/request-repair.png" alt="暗色模式下的设施报修">
-</p>
+[![平台客服接待工作台：英文来信、译文与回复预览](docs/review/platform/preview.png)](docs/review/README.md)
 
-**当前版本：试用版。** 住宿政策为示例，服务单不直连真实酒店前台，也不会自动预订、扣费、批准延迟退房或安排车辆。下方截图来自本地集成测试。在线示范站与代码版本可能不同。
+**影片导航**　00:24 服务总览 · 00:35 客服工作台 · 01:47 电话与语音转接 · 02:42 住客服务案件 · 03:34 人员权限 · 03:57 操作记录 · 04:08 服务报表 · 04:43 明暗主题及双语问答 · 06:05 代码与部署 · 07:30 模型评测 · 08:16 产品短片
+
+[住客入口](https://ai-customer-service.timux.site/bagong.html) · [客服登录](https://ai-customer-service.timux.site/login?tenant=cs_bagong) · [平台操作与完整验收时间轴](docs/review/README.md)
+
+**当前版本：试用版。** 住宿政策为示例，服务单不直连真实酒店前台，也不会自动预订、扣费、批准延迟退房或安排车辆。工作台画面来自实际平台代码的隔离测试，含尚未上线的新版案件流程。
 
 ## 一键本地体验
+
+以下为独立的轻量演练环境，供评审核对基础流程。影片中的完整工作台、登录权限、电话和报表需[平台宿主](docs/integration.md)。
 
 无需 API Key，不用另外安装数据库或 npm 依赖。下载或克隆仓库后，任选一种方式：
 
 - **Node.js 24+**：在仓库目录运行 `npm start` 或 `node start.mjs`。Windows 可双击 `start.cmd`，macOS 可执行 `./start.command`。
 - **Docker Compose**：运行 `docker compose up --build`。停止后运行 `docker compose down`。
 
-打开 [住客页](http://127.0.0.1:3200/) 和 [本地客服台](http://127.0.0.1:3200/desk)。地址仅在启动后可用。请只使用虚构资料；本地客服台供单机演练，无生产登录，不对公网开放。服务单保存在 SQLite，停止再启动后仍可查。
+打开 [住客页](http://127.0.0.1:3200/) 和 [单机演练页](http://127.0.0.1:3200/desk)。地址仅在启动后可用。请只使用虚构资料；单机演练页供单机演练，无生产登录，不对公网开放。服务单保存在 SQLite，停止再启动后仍可查。
 
 **两分钟体验：**
 
 1. 住客页输入 “Could I get two towels?”，点 **Request service**。检查数量为 2，选择在大堂交接，核对后确认提交。
 2. 客服台点击「接单」，填写 “Your towels are ready in the lobby.”，确认后标记已处理。
 3. 回到住客页打开「我的进度」，查看同一单号的回复。页面恢复前台时会刷新，也可以手动刷新。
-4. 点击「人工客服 / Live agent」，在本地客服台点「接取文字客服」，住客发问，客服输入回复并发送。住客可结束对话；无人接取时可选「住客服务 · 留言」。
+4. 点击「人工客服 / Live agent」，在单机演练页点「接取文字客服」，住客发问，客服输入回复并发送。住客可结束对话；无人接取时可选「住客服务 · 留言」。
 5. 停止再启动，核对启动日志里的服务单数量。用同一浏览器查看原单号和回复；Docker 使用命名卷，普通 `docker compose down` 保留数据。
 
 | 能力 | 本地体验 | 集成到客服平台后 |
@@ -43,10 +45,10 @@
 
 ## 工程审查与复现
 
-- **前端**：[住客页](demo/guest.js)与[客服台](demo/desk.js)分别通过 JSON 接口访问后端，手机端可切中英文与明暗主题。无需浏览器插件。
+- **前端**：[住客页](demo/guest.js)与[单机演练页](demo/desk.js)分别通过 JSON 接口访问后端，手机端可切中英文与明暗主题。无需浏览器插件。
 - **后端**：[Node HTTP 服务](start.mjs)处理请求、同源校验和浏览器归属；[SQLite 数据层](backend/preview-store.mjs)用参数化查询和事务读写服务单、接待会话和消息。完整平台另用 React、Express、PostgreSQL 与 WebSocket。
 - **数据**：Node 在 `.local/bagong.sqlite` 自动建表；[容器](compose.yaml)使用独立的 `bagong-data` 卷，两种启动方式不共享数据。浏览器凭证有效期为 24 小时，清除凭证不删除历史工单。人工文字对话结束时删除该会话和消息。只用模拟资料，不提供证件上传。
-- **部署**：[Dockerfile](Dockerfile)以非特权账号启动，端口只映射至本机。不要把没有生产鉴权的本地客服台发布到公网。[独立在线示范地址](https://ai-customer-service.timux.site/bagong.html)为平台版本，更新节奏与本地版不同。
+- **部署**：[Dockerfile](Dockerfile)以非特权账号启动，端口只映射至本机。不要把没有生产鉴权的单机演练页发布到公网。[独立在线示范地址](https://ai-customer-service.timux.site/bagong.html)为平台版本，更新节奏与本地版不同。
 - **项目管理**：用 [Git 提交记录](https://github.com/BigheadIan/saig-32-aicustomer/commits/main/)跟踪独立变更；[Actions](https://github.com/BigheadIan/saig-32-aicustomer/actions)核验密钥、题库、服务单、SQLite 重开、评测与启动。住宿资料由[核对表](docs/hotel-review.csv)跟踪核定状态，未核定前按示例处理。
 - **复测**：核对 [20 道改写题](cases.json)预期主题及答案关键词；换问法另测。先用「人工客服」让两端互发文字，再确认同一单号重启后可查。不要把自动匹配率当成人工验收成绩。
 
@@ -60,7 +62,7 @@
 
 [客服快速上手](docs/agent-guide.md) · [后台操作说明源码](admin/src/pages/BagongHelp.jsx)
 
-在平台左侧打开「操作说明」，可查看接待步骤、英文回复示例和交班提醒。本地客服台也有「两条毛巾」练习，展开即可跟做。
+在平台左侧打开「操作说明」，可查看接待步骤、英文回复示例和交班提醒。单机演练页也有「两条毛巾」练习，展开即可跟做。
 
 ## 从提问到服务单
 
@@ -92,7 +94,7 @@ flowchart LR
 
 ```sh
 npm test                       # 题库、转接意图、语音资源、主题和服务单逻辑
-node evaluation/verify.mjs     # 离线重算三批评测结果，不调用模型
+node evaluation/verify.mjs     # 离线重算历史评测和三组模型对照，不调用模型
 node scripts/check-secrets.mjs # 在 Git 仓库内检查暂存的文件，不输出密钥值
 ```
 
