@@ -1,3 +1,4 @@
+import { textEvidence } from './bagongText.mjs';
 import { scrub, understand, translateLines } from './bagongDialogue.js';
 import { Converter } from 'opencc-js/t2cn';
 export const simplify = Converter({from:'tw',to:'cn'});
@@ -147,7 +148,8 @@ export async function hotelChat({req,res,db,sessionId,notify,model,state={},lear
  if(!catalog)return res.status(503).json({success:false});
  const previous=state.bagong;
  const history=previous?.id===c.id && Date.now()-previous.at<15*60*1000?previous.turns:[];
- const result=await understand({message:clean,catalog,history,fallback:initial.ids,model});
+ const result=await understand({message:clean,catalog,history,fallback:initial.ids,
+   model:req.body.hotelVoice || req.body.voiceMode ? model : textEvidence(model,catalog)});
  const faqCodes=result.ids.map(id=>'BG-'+id+'-'+lang);
  const reply=result.answers[lang];
  const gap=result.incomplete||['unknown','partial','clarify'].includes(result.action)||
