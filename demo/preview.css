@@ -23,3 +23,10 @@
 .desk .practice summary{cursor:pointer;font-weight:650}
 .desk .practice ol{padding-inline-start:1.5em;margin-bottom:0}
 .desk .practice li+li{margin-top:10px}
+#handoff{font:inherit;font-weight:600;border:1px solid var(--line,#dbcab9);border-radius:12px;color:var(--warm,#71372e);padding:9px 16px;cursor:pointer;background:var(--card,white)}
+#feedback:not(:empty){padding:8px 16px;color:var(--warm,#71372e)}
+#inbox article+article{margin-top:12px}
+#inbox button+button{margin:6px 12px}
+.citation{display:block;margin-top:10px;font-size:13px;line-height:1.55;color:var(--warm,#71372e)}
+#feed{min-height:0}
+.desk small{color:inherit}
