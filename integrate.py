@@ -29,6 +29,7 @@ for name,item in json.loads((here/'integration.json').read_text()).items():
     if sha256(data).hexdigest()!=item['result']:raise SystemExit('Invalid result: '+name)
     writes[path]=data
 for name in [
+    'admin/src/pages/BagongHelp.jsx',
     'backend/src/services/bagongText.mjs',
     'backend/src/services/bagongRequests.mjs',
     'backend/src/services/bagongGuestService.js',

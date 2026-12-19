@@ -242,8 +242,13 @@
   },
   "admin/src/App.jsx": {
     "base": "10405eb33add5609bb2b2ccfacbb0377304f26058a61a6e394c2539e47c57eb6",
-    "result": "79034aa6ddf143899c623d98340690f4cd497bc697835b3495ede572b46aca3d",
+    "result": "e2937e56e10d2a4a3c49e469beaa61e2233f49d9713ed88df5d9d7ef912b81aa",
     "edits": [
+      [
+        1773,
+        1773,
+        "import BagongHelp from '@/pages/BagongHelp';\n"
+      ],
       [
         2417,
         2450,
@@ -252,7 +257,7 @@
       [
         2912,
         2912,
-        "  if(kind==='hotel')return <section className=\"max-w-3xl mx-auto p-8 space-y-6\">\n    <p className=\"text-sm text-amber-900\">巴公房子 ｜ 住客服務中心</p><h1 className=\"text-3xl font-bold\">接待住客</h1>\n    <p>進入「客服接待」並點「上線」。文字請求按「接取」，來電按「接聽」，允許瀏覽器使用麥克風。服務結束後請結案，下班前點「下線」。</p>\n    <p>智能问答只发送问题主题，转人工后会收到住客原文。請勿索取證件、房號或照片。通話僅連接本服務的值班客服，並未接通酒店前台或市話。</p>\n    <p>住宿須知為自擬示例，不能承諾房況、價格或預訂。主管可到「雙語知識庫」核對中英文與來源，再用「測試與演練」檢查回答。</p>\n    <a className=\"inline-block underline\" href=\"/bagong.html\" target=\"_blank\" rel=\"noreferrer\">開啟住客問答頁 ↗</a></section>;\n"
+        "  if (kind === 'hotel') return <BagongHelp />;\n"
       ],
       [
         4272,
