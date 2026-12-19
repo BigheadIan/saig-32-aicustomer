@@ -1,0 +1,56 @@
+.bagong-switch:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:8px; min-height:40px;
+  margin:14px 12px 0; border-radius:10px; flex-shrink:0;
+  border:1px solid #625047; background:#392a27; color:#ffe1c5; cursor:pointer;
+  font:600 14px system-ui;
+}
+.bagong-switch:hover {background:#593a31}
+.bagong-switch:focus-visible {outline:3px solid #de965e;outline-offset:2px}
+.bagong-switch.compact span {display:none}
+.bagong-switch.login-switch {position:absolute;right:12px;top:6px;padding-inline:14px}
+:root[data-bagong-theme] .bg-primary {background-color:#854535;color:white}
+:root[data-bagong-theme] .bg-primary:hover {background-color:#71392c}
+:root[data-bagong-theme] .bg-card {background-color:hsl(var(--card))}
+@media screen {
+  :root[data-bagong-theme="dark"] {
+    color-scheme:dark;
+    --background:222 20% 11%; --card:220 17% 15%; --popover:220 17% 15%;
+    --foreground:35 26% 93%; --card-foreground:var(--foreground); --popover-foreground:var(--foreground);
+    --border:220 12% 30%; --input:var(--border); --ring:22 92% 74%;
+    --secondary:218 16% 22%; --accent:var(--secondary); --muted:var(--secondary);
+    --muted-foreground:218 16% 75%; --accent-foreground:var(--foreground); --secondary-foreground:var(--foreground);
+    --desk-panel:#20242d; --desk-border:#424956; --desk-text:#f2eee9;
+    --desk-dim:#bcc3cf; --desk-link:#9fcdff;
+  }
+  :root[data-bagong-theme="dark"] :is(main, .min-h-screen, [role=dialog], .fixed) {
+    --color-gray-50:#191d25; --color-gray-100:#151820; --color-gray-200:#383f4d;
+    --color-gray-300:#535d70; --color-gray-400:#a6b0bf; --color-gray-500:var(--desk-dim);
+    --color-gray-600:#cbd1dc; --color-gray-700:#dde1e8; --color-gray-800:#e6e9ef; --color-gray-900:var(--desk-text);
+    --color-slate-50:#191d25; --color-slate-100:#282f3b; --color-slate-200:#384152;
+    --color-slate-300:#576378; --color-slate-400:#abb8cc; --color-slate-500:var(--desk-dim);
+    --color-slate-600:#cbd4e3; --color-slate-700:#dce3ec; --color-slate-800:#e4ebf6; --color-slate-900:var(--desk-text);
+    --color-blue-50:#192f49; --color-blue-100:#203d5e; --color-indigo-50:#272843; --color-indigo-100:#32355b;
+    --color-purple-50:#30243e; --color-purple-100:#402e51; --color-violet-50:#342942;
+    --color-red-50:#3b2429; --color-red-100:#492830; --color-rose-50:#3a2429;
+    --color-green-50:#17332e; --color-green-100:#204336; --color-emerald-50:#18332d; --color-emerald-100:#204336;
+    --color-teal-50:#143733; --color-teal-100:#1d433f; --color-cyan-50:#193745; --color-sky-50:#193344;
+    --color-orange-50:#3c2b22; --color-orange-100:#4d3526; --color-yellow-50:#383020;
+    --color-yellow-100:#4a3e27; --color-amber-50:#392f21; --color-amber-100:#4a3e27;
+  }
+  :root[data-bagong-theme="dark"] {
+    & main, & .h-screen.bg-gray-100 {background:#151820}
+    & :is(.bg-white,.bg-popover,.hover\:bg-white:hover) {background-color:var(--desk-panel)}
+    & :is(.bg-gray-700,.bg-gray-800,.bg-gray-900,.bg-slate-800,.bg-slate-900) {background-color:#111721;color:#f1f5f9}
+    & :is(.bg-slate-900,.bg-gray-900) {--color-slate-300:#c5cfdd;--color-gray-300:#c5cfdd}
+    & :is(input:not([type=checkbox],[type=radio]),textarea,select,.bg-background) {background:#171b23;color:var(--desk-text);border-color:#50596a}
+    & ::placeholder {color:#a6b0bf}
+    & :is(.text-muted-foreground,.text-gray-400,.text-slate-400) {color:var(--desk-dim)}
+    & :is(.text-primary,.text-blue-500,.text-blue-600,.text-blue-700,.text-blue-800,.text-blue-900,.text-sky-700,.text-cyan-700) {color:var(--desk-link)}
+    & :is(.text-purple-600,.text-purple-700,.text-purple-800,.text-purple-900,.text-violet-700,.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900) {color:#d4bcff}
+    & :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800,.text-red-900,.text-rose-700,.text-rose-800,.text-rose-900) {color:#ffa5a9}
+    & :is(.text-green-600,.text-green-700,.text-green-800,.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-teal-700,.text-teal-800,.text-teal-900,.text-emerald-900,.text-green-900) {color:#86dbbc}
+    & :is(.text-orange-600,.text-orange-700,.text-orange-800,.text-yellow-600,.text-yellow-700,.text-yellow-800,.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900) {color:#ffca90}
+    & :is(.recharts-cartesian-axis-tick-value,.recharts-text) {fill:var(--desk-dim)}
+    & .recharts-default-tooltip {background:var(--desk-panel)!important;border-color:var(--desk-border)!important}
+  }
+}

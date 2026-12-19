@@ -28,7 +28,31 @@ for name,item in json.loads((here/'integration.json').read_text()).items():
     data=text.encode()
     if sha256(data).hexdigest()!=item['result']:raise SystemExit('Invalid result: '+name)
     writes[path]=data
-for name in ['admin/public/bagong.html','backend/src/services/bagongModel.js','backend/src/services/bagongDeskTranslate.js','backend/scripts/testBagongDeskTranslation.mjs','admin/src/components/BagongTranslation.jsx','admin/public/bagong-locale.js','admin/public/bagong-ui.js','admin/public/bagong-voice.js','admin/public/bagong-widget-test.html','backend/scripts/renderBagongAudio.mjs','backend/scripts/testBagongSuggestions.mjs','backend/scripts/upgradeBagong.mjs','scripts/bagong-topics.py','admin/public/bagong-topics.js','backend/scripts/provisionBagong.mjs','backend/data/bagong32.json','backend/src/services/bagong.js','backend/src/services/bagongDialogue.js','backend/scripts/testBagongDialogue.mjs']:
+for name in [
+    'admin/public/bagong-locale.js',
+    'admin/public/bagong-theme.css',
+    'admin/public/bagong-theme.js',
+    'admin/public/bagong-topics.js',
+    'admin/public/bagong-ui.js',
+    'admin/public/bagong-voice.js',
+    'admin/public/bagong-widget-test.html',
+    'admin/public/bagong.html',
+    'admin/src/components/BagongTheme.jsx',
+    'admin/src/components/BagongTranslation.jsx',
+    'admin/src/components/bagong-desk.css',
+    'backend/data/bagong32.json',
+    'backend/scripts/provisionBagong.mjs',
+    'backend/scripts/renderBagongAudio.mjs',
+    'backend/scripts/testBagongDeskTranslation.mjs',
+    'backend/scripts/testBagongDialogue.mjs',
+    'backend/scripts/testBagongSuggestions.mjs',
+    'backend/scripts/upgradeBagong.mjs',
+    'backend/src/services/bagong.js',
+    'backend/src/services/bagongDeskTranslate.js',
+    'backend/src/services/bagongDialogue.js',
+    'backend/src/services/bagongModel.js',
+    'scripts/bagong-topics.py',
+]:
     path=target(name)
     if path.exists(): raise SystemExit('Already exists: '+name)
     writes[path]=expand((here/name).read_text()).encode()

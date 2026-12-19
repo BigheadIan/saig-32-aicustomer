@@ -294,8 +294,13 @@
   },
   "admin/src/components/layout/Sidebar.jsx": {
     "base": "2d64bf3f8c35b9cef1d59a7a3d829fd74cb24b0e708e201ead626abfc3be31e3",
-    "result": "977845f87650d0e4e96f4fe002f5d0c489f92900f30f6d7cc7f9a1e66dd21c0a",
+    "result": "dcff599a2f0b1500e142209bf690e4914f0fd017f01f6cef555171de7c6c3dd3",
     "edits": [
+      [
+        0,
+        0,
+        "import BagongTheme from '@/components/BagongTheme';\n"
+      ],
       [
         5411,
         5411,
@@ -305,6 +310,11 @@
         6387,
         6387,
         "&& workspace.kind!=='hotel' "
+      ],
+      [
+        10219,
+        10219,
+        "      {(user?.regionId === 'cs_bagong_desk' || workspace?.tenantId === 'cs_bagong') &&\n        <BagongTheme collapsed={collapsed} />}\n"
       ]
     ]
   },
@@ -1278,6 +1288,22 @@
         154542,
         154556,
         "uiText('開啟麥克風','Unmute') : uiText('靜音','Mute')"
+      ]
+    ]
+  },
+  "admin/src/pages/Login.jsx": {
+    "base": "a5260046269dcfd00c721e842e85b6da29f868483b1faa4506340cb9b342aeed",
+    "result": "6267e9b55b442a5886350a9d314141f000d0dc9567ca387987feeacbd21a1656",
+    "edits": [
+      [
+        0,
+        0,
+        "import BagongTheme from '@/components/BagongTheme';\n"
+      ],
+      [
+        1319,
+        1319,
+        "      {params.get('tenant') === 'cs_bagong' && <BagongTheme login />}\n"
       ]
     ]
   }

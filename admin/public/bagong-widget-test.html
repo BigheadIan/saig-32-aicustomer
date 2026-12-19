@@ -26,9 +26,14 @@ body:has(#panel:not([hidden])) main{margin-right:470px}
 @media(max-width:1190px){body:has(#panel:not([hidden])) main{margin:auto}}
 @media(max-width:780px){.wrap{padding:20px 15px}.brand{gap:6px}small{font-size:10px;letter-spacing:.06em}header a{padding:5px 8px;font-size:11px}h1{font-size:26px}h1 span{display:block}header p{font-size:12px}.pair{display:block}.qa+.qa{border:0;border-top:1px dashed #ddd4c9}.qa,.meta{padding:13px 15px}.qa h2{font-size:16px}.filters{gap:6px}.filters button{font-size:12px;padding:5px 9px}
 #panel{inset:0;width:100%;height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top)}body:has(#panel:not([hidden])){overflow:hidden}#launch{right:14px}}
-</style></head>
+</style>
+<link rel="stylesheet" href="/bagong-theme.css?v=1">
+<script type="module">
+  import { mountTheme } from '/bagong-theme.js?v=1';
+  mountTheme(document.querySelector('.bagong-theme'));
+</script></head>
 <body><header><div class="wrap">
- <div class="brand"><small>汉口　/　BAGONG HOUSE</small><a href="/bagong.html?v=7" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
+ <div class="brand"><small>汉口　/　BAGONG HOUSE</small><button class="bagong-theme" type="button" hidden></button><a href="/bagong.html?v=8" target="_blank" rel="noopener">住客端 / Guest chat ↗</a></div>
  <h1>巴公房子 · 住客问答　<span>Guest questions &amp; answers</span></h1>
  <p>点选问题在客服中试问。问答根据公开资料整理，并非酒店官方问答。住宿须知为自拟示例，非酒店正式政策。请勿填写证件资料。</p>
  <p>Select a question to try it in chat. This is an independent guide, not an official hotel FAQ. Stay policies are examples. Do not share ID details.</p>
@@ -48,7 +53,7 @@ let rows=[],active=location.hash==='#gov'?'gov':'all',ready=false,queued=null,tr
 const post=data=>frame.contentWindow.postMessage(data,location.origin);
 function show(item=null){
  trigger=document.activeElement;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');
- if(!frame.hasAttribute('src'))frame.src='/bagong.html?v=7';
+ if(!frame.hasAttribute('src'))frame.src='/bagong.html?v=8';
  if(item){if(ready)post(item);else queued=item}
  $('#hide').focus({preventScroll:true});
 }

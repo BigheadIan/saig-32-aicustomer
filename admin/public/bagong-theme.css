@@ -1,0 +1,65 @@
+/* The guest page also runs inside the guide. Keep its controls independent of language. */
+.bagong-theme:not([hidden]) {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:40px; min-width:40px; padding:0 10px; border-radius:12px;
+  color:#fff6e8; border:1px solid #ffffff52; background:#2d120c3d;
+  font:600 13px system-ui; cursor:pointer;
+}
+.bagong-theme:hover {background:#ffffff21}
+.bagong-theme:focus-visible {outline:2px solid #ffdc99;outline-offset:2px}
+header:has(.guest-tools) > svg {right:188px;width:62px;opacity:.12}
+@media(max-width:410px) {header:has(.guest-tools) > svg {display:none}}
+.guest-tools {position:absolute;right:13px;top:calc(13px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
+.guest-tools nav {position:static}
+.guest-tools .bagong-theme span {display:none}
+.brand {flex-wrap:wrap}
+.brand small {margin-right:auto}
+@media(max-width:460px) {
+  .brand .bagong-theme span {display:none}
+  .brand .bagong-theme {min-width:36px;min-height:36px;padding:0}
+}
+@media(max-width:360px) {
+  .guest-tools {right:8px;gap:4px}
+  .guest-tools nav button {padding-inline:5px}
+  header:has(.guest-tools) {padding-inline:10px}
+  header:has(.guest-tools) h1 {font-size:18px}
+  header:has(.guest-tools) small {letter-spacing:1px}
+  .brand small {flex-basis:100%}
+}
+@media(max-height:560px) {
+  .guest-tools {top:2px}
+  .guest-tools .bagong-theme {min-height:30px}
+}
+:root[data-bagong-theme="dark"] {
+  color-scheme:dark;
+  --paper:#19191b; --card:#252528; --raised:#312e2e; --line:#51443e;
+  --ink:#f6efe7; --muted:#d5c4b4; --warm:#ffbe99; --mint:#97dec7;
+}
+[data-bagong-theme="dark"] {
+  & body {background:#101012;color:var(--ink)}
+  & header {background:#382622}
+  & aside, & .meta, & #voicePanel {background:#2c2523;color:var(--muted);border-color:var(--line)}
+  & main:not(.wrap), & #guest .timux-chat-messages, & #panel {background:var(--paper)}
+  & #guest .timux-chat-window, & #guest .timux-chat-input-container, & article {background:var(--card);border-color:var(--line)}
+  & #guest .timux-message:is(.assistant,.loading), & #guest .timux-chat-input, & #search {
+    background:var(--raised);color:var(--ink);border-color:#6d5a50;
+  }
+  & #guest .timux-message.user, & #guest .timux-send-button, & #launch {background:#954c3b}
+  & #guest .timux-bagong-desk {background:#954c3b!important}
+  & #guest .timux-chat-input::placeholder, & #search::placeholder {color:#c7b6a8}
+  & #guest :is(.timux-voice-hint,.timux-suggested-label), & #loading, & #count, & .qa a {color:var(--muted)}
+  & #guest :is(.readAloud,.timux-message.assistant a),
+  & .qa button, & .meta b, & .meta span {color:var(--warm)}
+  & #guest .timux-suggested-question::after {color:var(--warm)}
+  & #guest .timux-suggested-question, & .filters button, & #voicePanel button:not(:last-child) {
+    background:var(--card);color:var(--warm);border-color:#79594a;
+  }
+  & #guest .timux-suggested-question:hover, & .filters button:hover {background:#432f29}
+  & #guest :is(.timux-chat-input,.timux-suggested-question):focus-visible {outline:2px solid var(--warm);outline-offset:1px}
+  & #guest .timux-loading-dots span {background:var(--muted)}
+  & #voicePanel[data-state=listening] strong:before {background:var(--mint)}
+  & .meta span.public {color:var(--mint)}
+  & .filters button[aria-pressed=true] {background:#285b50;color:white;border-color:var(--mint)}
+  & .qa+.qa, & #panel {border-color:var(--line)}
+  & #bar {background:#291e1c}
+}
