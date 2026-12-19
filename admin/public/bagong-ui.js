@@ -62,6 +62,7 @@
     render(el,(agent?'🧑‍💼 ':'')+value);
     if(receipt)el.append(receipt);
     if(row.readable)addReader(el,value,lang);
+    if(row.request)window.BagongService?.suggest(el,row.request.query,row.request.answer);
     el.lang=values[lang]?locale():row.source;
     if(row.translated && lang!==row.source)el.title=choose('机器翻译 · 切换语言可看原文','Machine translation · Switch languages to see the original');
     else el.removeAttribute('title');
@@ -122,6 +123,10 @@
     if(reply){
       Object.assign(reply.values,data.localized?.answers);
       reply.readable=!!data.localized;
+      if(!voice.active() && ask){
+        reply.request={query:ask.original,answer:{intent:data.intent,transferToHuman:data.transferToHuman}};
+        reply.shown=null;
+      }
     }
     redraw();
   }

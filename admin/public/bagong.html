@@ -48,11 +48,37 @@ body[data-voice] #guest :is(.timux-chat-input-container,.timux-voice-hint,.timux
 <script type="module">
   import { mountTheme } from '/bagong-theme.js?v=1';
   mountTheme(document.querySelector('.bagong-theme'));
-</script></head><body>
+</script><link rel="stylesheet" href="/bagong-service.css?v=1">
+</head><body>
 <main><header><div class="guest-tools"><button class="bagong-theme" type="button" hidden></button><nav aria-label="回复语言 / Reply language"><button id="auto" data-mode-choice="auto">自动</button><button data-mode-choice="zh">中文</button><button data-mode-choice="en">EN</button></nav></div><small>汉口　/　HANKOU · WUHAN</small><h1>巴公房子 <span>Bagong House</span></h1>
 <svg viewBox="0 0 120 96" fill="none" stroke="#f8d7a4" stroke-width="1.2" aria-hidden="true"><defs><g id="arch"><path d="M0 32V12a10 10 0 0 1 20 0v20M4 32V12a6 6 0 0 1 12 0v20M4 13h12M10 13v19"/></g></defs><path d="M4 96V48h116M0 44h120M20 44V28h85v16M35 28Q37 10 60 8q24 3 26 20M60 8V0M0 82h120M0 86h120M29 28v16m16-16v16m16-16v16m16-16v16m16-16v16"/><use href="#arch" x="10" y="50"/><use href="#arch" x="38" y="50"/><use href="#arch" x="66" y="50"/><use href="#arch" x="94" y="50"/></svg>
 </header>
 <aside id="policy"></aside>
+<div id="serviceBar"><button type="button">住客服务 · 留言</button><button type="button" aria-live="polite">我的进度 →</button></div>
+<dialog id="serviceDialog" aria-labelledby="serviceTitle">
+<div class="serviceHead"><h2 id="serviceTitle" data-zh="住客服务" data-en="Guest services">住客服务</h2><button type="button" id="serviceClose" data-zh="关闭" data-en="Close">关闭</button></div>
+<p  data-zh="本页为示范服务台，提交不代表酒店已经安排。请勿填写证件、房号或联系方式。" data-en="Demo desk only, not a confirmed hotel arrangement. Do not enter ID, room numbers or contact details.">本页为示范服务台，提交不代表酒店已经安排。请勿填写证件、房号或联系方式。</p>
+<form>
+<label><span  data-zh="服务类型" data-en="Service">服务类型</span><select id="serviceKind" required></select></label>
+<label><span  data-zh="数量" data-en="Quantity">数量</span><input type="number" id="serviceQty" min="1" max="9" value="1" required></label>
+<label><span  data-zh="交接方式" data-en="Meeting point">交接方式</span><select id="servicePlace" required></select></label>
+<label><span id="noteTitle">说明</span><textarea maxlength="240" rows="3"></textarea></label>
+<button type="submit" id="serviceNext" data-zh="核对需求 →" data-en="Review request →">核对需求 →</button>
+</form>
+<div id="serviceReview" hidden>
+<strong  data-zh="请确认以下需求" data-en="Review your request">请确认以下需求</strong>
+<p id="serviceSummary"></p>
+<button type="button" id="serviceEdit" data-zh="返回修改" data-en="Edit">返回修改</button><button type="button" id="serviceSend" data-zh="确认提交" data-en="Confirm and send">确认提交</button>
+</div>
+<p role="status"></p>
+<div id="serviceHistory" hidden>
+<strong  data-zh="我的进度" data-en="My requests">我的进度</strong>
+<div id="serviceList"></div>
+<p  data-zh="当前浏览器可查最近 20 条，离开一天后访问凭证过期。共用设备请在离开前清除。" data-en="Last 20 requests on this browser. Access expires after one day of inactivity. Clear it on shared devices.">当前浏览器可查最近 20 条，离开一天后访问凭证过期。共用设备请在离开前清除。</p>
+<button type="button" id="serviceForget" data-zh="清除本机查询权限" data-en="Forget this device">清除本机查询权限</button>
+</div>
+<button type="button" id="serviceRefresh" data-zh="刷新进度" data-en="Refresh status">刷新进度</button>
+</dialog>
 <section id="guest" aria-label="住客问答 / Guest chat"><p id="loading">正在连接 / Connecting…</p><div id="notice" role="status"></div></section>
 <div id="voicePanel" hidden><strong id="voiceName"></strong><p id="voiceStatus" role="status" aria-live="polite"></p><div>
 <button type="button" id="voiceMic"></button><button type="button" id="voiceHuman"></button><button type="button" id="voiceEnd"></button>
@@ -61,5 +87,6 @@ body[data-voice] #guest :is(.timux-chat-input-container,.timux-voice-hint,.timux
 <script src="/bagong-topics.js?v=32r7"></script>
 <script src="/bagong-audio/index.js?v=32r7"></script>
 <script src="/bagong-voice.js?v=32r7"></script>
-<script src="/bagong-ui.js?v=32r7"></script>
+<script src="/bagong-service.js?v=1"></script>
+<script src="/bagong-ui.js?v=32r8"></script>
 <script src="/api/widget.js?v=bagong32r7" data-tenant="cs_bagong" data-standalone="true"></script></body></html>

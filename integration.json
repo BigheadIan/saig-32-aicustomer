@@ -486,12 +486,22 @@
   },
   "admin/src/pages/CaseCenter.jsx": {
     "base": "c64ead5d323a626c6d72f91373cbee7796ece5b926424665dc01b46f518b8934",
-    "result": "3b9d04e0f481cafee0ccc13ea1f043e59e4dba32af60635011d6f8fd069fabdd",
+    "result": "d26fb5dc5b5a88b6063ecd4a8ca492fff94280b6320ba27554daedbca66888a1",
     "edits": [
+      [
+        0,
+        0,
+        "import BagongCase, { hotelTypes } from '@/components/BagongCase';\n"
+      ],
       [
         5291,
         5291,
         "workspace?.kind==='hotel'?'住客':"
+      ],
+      [
+        9123,
+        9161,
+        "const incoming=caseResponse.data.cases || [];\n      setCases(incoming);\n      if(activeTenant==='cs_bagong') setSelectedId(previous=>incoming.some(row=>row.id===previous) ? previous : incoming[0]?.id || ''"
       ],
       [
         11843,
@@ -499,9 +509,24 @@
         "?.kind==='hotel'?'住客服務案件':workspace"
       ],
       [
+        13814,
+        13814,
+        "workspace?.tenantId==='cs_bagong'?hotelTypes:"
+      ],
+      [
+        18442,
+        18442,
+        "        {selected.source==='bagong_guest' ? <BagongCase key={selected.id} item={selected} saving={saving}\n          userId={userId} patch={patchSelected} /> : <>\n"
+      ],
+      [
         19761,
         19761,
         "workspace?.kind==='hotel'?'例如：已向住客說明行李寄存辦法':"
+      ],
+      [
+        29110,
+        29110,
+        "        </>}\n"
       ]
     ]
   },
@@ -973,7 +998,7 @@
   },
   "backend/src/routes/widget.js": {
     "base": "baa55ab9c59471d29a55d67a6fd3b7e08dedbb6f6da807ca7953e76b69f0733b",
-    "result": "00e98cd56703ffb3f8a3763b9582f89365d43a4e44f27d993954e973f5f60a41",
+    "result": "0f4e38667e749c16359ee71b452cb14e7ab4d64cd7cb42ffb39915f495231604",
     "edits": [
       [
         8517,
@@ -983,7 +1008,7 @@
       [
         9140,
         9140,
-        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\n// Keep the tenant on the host's tracked Gemini client and privacy gateway.\nimport { hotelModel } from '../services/bagongModel.js';\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/bagong-translate' && req.method==='POST'){\n    return hotelTranslate({req,res,db:prisma,model:hotelModel(req,'bagong_translation')})\n     .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
+        "// Serve only the installed, self-contained OpenCC converter, not node_modules.\nrouter.get('/bagong-cn.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../../node_modules/opencc-js/dist/esm/t2cn.js',import.meta.url))));\n// Keep the tenant on the host's tracked Gemini client and privacy gateway.\nimport { hotelModel } from '../services/bagongModel.js';\nimport { guestService, serviceLimit } from '../services/bagongGuestService.js';\nrouter.post('/bagong-service',serviceLimit,guestService(prisma));\nrouter.get('/bagong-guide',async (_req,res)=>{\n try{\n  const entries=await guestGuide(prisma,simplify);\n  res.set('Cache-Control','no-store');\n  if(!entries)return res.sendStatus(404);\n  res.json({entries});\n }catch{res.sendStatus(503)}\n});\nrouter.use((req,res,next)=>{\n  if(req.body?.tenantCode!==HOTEL)return next();\n  if(!/^(visitor|tester)_[a-f0-9]{32}$/.test(String(req.body.sessionId||'')))return res.status(400).json({success:false});\n  if(req.path==='/bagong-translate' && req.method==='POST'){\n    return hotelTranslate({req,res,db:prisma,model:hotelModel(req,'bagong_translation')})\n     .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/human-chat' && req.method==='POST'){\n    return runWidgetSessionTransaction('widget_'+HOTEL+'_'+req.body.sessionId,\n      ()=>hotelHumanChat({req,res,db:prisma,notify:broadcastNewMessage}))\n      .catch(()=>{if(!res.headersSent)res.status(503).json({success:false})});\n  }\n  if(req.path==='/transfer'){\n    req.body.message='转前台';\n    req.url='/chat';\n  }\n  if(req.method==='POST' && !['/chat','/close','/cancel-wait','/live-token','/idle'].includes(req.path))\n    return res.status(403).json({success:false});\n  next();\n});\n"
       ],
       [
         71196,
@@ -1304,6 +1329,38 @@
         1319,
         1319,
         "      {params.get('tenant') === 'cs_bagong' && <BagongTheme login />}\n"
+      ]
+    ]
+  },
+  "backend/src/routes/cases.js": {
+    "base": "4499ff247d078f58cc0cc09434bba6fd1967a31642f3d027d22faea324ddf4ff",
+    "result": "4634b7404c1400306c6678f359bcff67f8bdb0c397c5157cded6cd6665862181",
+    "edits": [
+      [
+        0,
+        0,
+        "import { staffService } from '../services/bagongGuestService.js';\n"
+      ],
+      [
+        3383,
+        3383,
+        "      ...(tenantId==='cs_bagong' && req.user.regionId==='cs_bagong_desk' ? [\n        { intakeRegionId:'cs_bagong_desk',source:'bagong_guest',assigneeId:null,status:'WAITING' }\n      ] : []),\n"
+      ],
+      [
+        11449,
+        11449,
+        "  if(item?.source==='bagong_guest' && await allowedTenant(req,item.tenantId)) {\n    return staffService(prisma,item,req,res);\n  }\n"
+      ]
+    ]
+  },
+  "admin/src/components/WorkspacePresence.jsx": {
+    "base": "2c956af7689862bd93bf4dba26154b5fff5a0cdfb48cd9259eb2944f06c5e03c",
+    "result": "8a71a19a1b29ab7eab7e3516811a3855715fec3ca2eb7ac8b0cbb8b09ea41360",
+    "edits": [
+      [
+        1411,
+        1411,
+        "user?.workspace?.tenantId === 'cs_bagong' && canCases\n    ? <NotificationCenter key={user.id} userId={user.id} tenantId=\"cs_bagong\" canCases canCalls={false} />\n    : "
       ]
     ]
   }
