@@ -1,0 +1,296 @@
+{
+  "startedAt": "2026-12-19T02:43:53.308Z",
+  "endedAt": "2026-12-19T02:44:12.245Z",
+  "model": "gemini-2.5-flash-lite",
+  "edition": "20750e747d9ff7c08a5f9373e454fff13c68c01d70b190f0495546480de63fb6",
+  "usage": {
+    "inputTokens": 51030,
+    "outputTokens": 1090,
+    "requestCount": 16,
+    "costUsd": 0.005539000000000001
+  },
+  "rows": [
+    {
+      "group": "holdout",
+      "query": "Do I have to put down money as security when I collect my key?",
+      "expect": "deposit",
+      "baseline": [],
+      "called": true,
+      "rawIds": [
+        "deposit"
+      ],
+      "modelMs": 1071,
+      "actual": [
+        "deposit"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 1079
+    },
+    {
+      "group": "holdout",
+      "query": "孩子午睡时隔壁太吵，谁可以帮忙？",
+      "expect": "quiet",
+      "baseline": [
+        "quiet"
+      ],
+      "called": true,
+      "rawIds": [
+        "quiet"
+      ],
+      "modelMs": 767,
+      "actual": [
+        "quiet"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 769
+    },
+    {
+      "group": "holdout",
+      "query": "Can the front desk keep a courier delivery until I get back?",
+      "expect": "parcel",
+      "baseline": [],
+      "called": true,
+      "rawIds": [
+        "parcel"
+      ],
+      "modelMs": 732,
+      "actual": [
+        "parcel"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 733
+    },
+    {
+      "group": "holdout",
+      "query": "我明早要赶火车，能把早饭带走吃吗？",
+      "expect": "takeaway",
+      "baseline": [
+        "breakfast"
+      ],
+      "called": true,
+      "rawIds": [
+        "takeaway"
+      ],
+      "modelMs": 759,
+      "actual": [
+        "takeaway"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 760
+    },
+    {
+      "group": "holdout",
+      "query": "Could I light a cigarette inside my suite?",
+      "expect": "smoking",
+      "baseline": [],
+      "called": true,
+      "rawIds": [
+        "smoking"
+      ],
+      "modelMs": 880,
+      "actual": [
+        "smoking"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 881
+    },
+    {
+      "group": "holdout",
+      "query": "巴公房子列入保护名录的年份是？",
+      "expect": "protection",
+      "baseline": [],
+      "called": true,
+      "rawIds": [
+        "protection"
+      ],
+      "modelMs": 791,
+      "actual": [
+        "protection"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 792
+    },
+    {
+      "group": "holdout",
+      "query": "Does the big wing have a different name from the smaller one?",
+      "expect": "wings",
+      "baseline": [],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 744,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": false,
+      "ms": 745
+    },
+    {
+      "group": "holdout",
+      "query": "当初住在这栋楼里的都是哪些人？",
+      "expect": "residents",
+      "baseline": [],
+      "called": true,
+      "rawIds": [
+        "residents"
+      ],
+      "modelMs": 702,
+      "actual": [
+        "residents"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 708
+    },
+    {
+      "group": "holdout",
+      "query": "Do you have a price for a double room this Friday?",
+      "expect": "booking",
+      "baseline": [],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 781,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": false,
+      "ms": 785
+    },
+    {
+      "group": "holdout",
+      "query": "我在天河机场落地，怎么前往贵店？",
+      "expect": "airport",
+      "baseline": [
+        "airport"
+      ],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 757,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": false,
+      "ms": 757
+    },
+    {
+      "group": "holdout",
+      "query": "Where exactly in the building do we go to eat breakfast?",
+      "expect": "breakfastroom",
+      "baseline": [
+        "breakfastroom"
+      ],
+      "called": true,
+      "rawIds": [
+        "breakfastroom"
+      ],
+      "modelMs": 781,
+      "actual": [
+        "breakfastroom"
+      ],
+      "action": "answer",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 782
+    },
+    {
+      "group": "holdout",
+      "query": "酒店附近那条路上有哪些老房子值得看？",
+      "expect": "bike",
+      "baseline": [
+        "nearby"
+      ],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 723,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": false,
+      "ms": 724
+    },
+    {
+      "group": "unseen-unknown",
+      "query": "你们店里有潜水训练池吗？",
+      "expect": "no-evidence",
+      "baseline": [],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 878,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 879
+    },
+    {
+      "group": "unseen-unknown",
+      "query": "Can you recharge a lunar rover for me?",
+      "expect": "no-evidence",
+      "baseline": [],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 777,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 778
+    },
+    {
+      "group": "unseen-unknown",
+      "query": "现在长江实时水位是多少？",
+      "expect": "no-evidence",
+      "baseline": [],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 718,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 719
+    },
+    {
+      "group": "unseen-unknown",
+      "query": "Tell me the serial number of the kitchen oven.",
+      "expect": "no-evidence",
+      "baseline": [],
+      "called": true,
+      "rawIds": [],
+      "modelMs": 748,
+      "actual": [],
+      "action": "unknown",
+      "via": "model",
+      "evidence": true,
+      "pass": true,
+      "ms": 750
+    }
+  ]
+}
