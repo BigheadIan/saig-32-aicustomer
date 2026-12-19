@@ -2,6 +2,8 @@
 
 **武汉 · 中英双语住客助手**　|　[Bilingual guide](docs/integration.md#english) · [AI 实测报告](docs/ai-evaluation.md) · [各功能模型与调用占比](docs/model-usage.md) · [平台集成](docs/integration.md)
 
+**[▶ 下载 4 分 57 秒评审视频（1080p）](https://raw.githubusercontent.com/BigheadIan/saig-32-aicustomer/main/docs/review/Bagong-32.mp4)　·　[一页说明](docs/review/one-page.pdf)　·　[5 张截图与验收时间轴](docs/review/README.md)　·　[20 问逐题记录](docs/review/results.md)**
+
 住客问早餐时间时，助手从双语资料中找答案。住客需要两条毛巾时，助手让住客核对数量和交接方式，确认后发给客服。客服接单、回复，住客回到同一浏览器就能看进度。
 
 <p>
