@@ -33,3 +33,27 @@ for(const [name,run] of Object.entries({baseline:before,candidate:after,holdout:
  const rule=topics.filter(r=>r.baseline.length===1&&r.baseline[0]===r.expect);
  console.log('  exact topic: rules',rule.length,'system',topics.filter(correct).length,'of',topics.length);
 }
+
+// Compare identical published test inputs; do not count non-model control paths as model successes.
+const fixed=[...after.rows,...extra.rows].map(inputs);
+for (const key of ['lite','flash','minimal']) {
+ const {rows,edition,model,thinking,usage}=read('comparison/'+key);
+ assert.equal(edition,after.edition);
+ assert.equal(model,key==='lite'?'gemini-2.5-flash-lite':'gemini-3.5-flash');
+ assert.equal(thinking,key==='minimal'?'minimal':'default');
+ assert.deepEqual(rows.map(inputs),fixed);
+ for (const row of rows) assert.equal(correct(row),row.pass,row.query);
+ const times=rows.filter(r=>r.called).map(r=>r.modelMs).sort((a,b)=>a-b);
+ assert.equal(times.length,usage.requestCount);
+ assert.equal(times.length,73);
+ assert.ok(times.every(ms=>Number.isFinite(ms)&&ms>0));
+ const rate=(...groups)=>{
+   const g=rows.filter(r=>groups.includes(r.group));
+   return g.filter(correct).length+'/'+g.length;
+ };
+ console.log(model,thinking,'topics',rate('paraphrase','new','followup','holdout'),
+   'base',rate('paraphrase','new','followup'),'holdout',rate('holdout'),
+   'unknown',rate('unknown','unseen-unknown'),'translation',rate('translation'),
+   'canonical',rate('canonical'),'control',rate('control'),
+   'p50/p95 ms',times[Math.floor(times.length/2)],times[Math.ceil(.95*times.length)-1]);
+}
