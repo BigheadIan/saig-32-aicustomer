@@ -2,9 +2,9 @@
   "name": "bagong-house-guest-assistant",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=24" },
   "scripts": {
     "start": "node start.mjs",
-    "test": "node test.mjs && node scripts/test-theme.mjs && node scripts/test-service.mjs"
+    "test": "node test.mjs && node scripts/test-theme.mjs && node scripts/test-service.mjs && node scripts/test-storage.mjs"
   }
 }
