@@ -2,15 +2,15 @@
 
 **武汉 · 中英双语住客助手**　|　[Bilingual guide](docs/integration.md#english) · [2.5 与 3.5 同卷对照](docs/model-comparison.md) · [AI 实测报告](docs/ai-evaluation.md) · [各功能模型与调用占比](docs/model-usage.md) · [平台集成](docs/integration.md)
 
-**[▶ 下载 9 分 29 秒平台实测影片（1080p）](https://raw.githubusercontent.com/BigheadIan/saig-32-aicustomer/main/docs/review/Bagong-32.mp4)　·　[一页说明](docs/review/one-page.pdf)　·　[5 张截图与验收时间轴](docs/review/README.md)　·　[20 问逐题记录](docs/review/results.md)**
+**[▶ 下载 4 分 50 秒评审影片（1080p）](https://raw.githubusercontent.com/BigheadIan/saig-32-aicustomer/main/docs/review/Bagong-32.mp4)　·　[一页说明](docs/review/one-page.pdf)　·　[5 张截图与验收时间轴](docs/review/README.md)　·　[20 问逐题记录](docs/review/results.md)**
 
 住客用英文问退房后能否寄存行李。客服在工作台看到原文、中文译文和知识库建议，核对英文预览后再发送。如果住客想直接通话，网页电话也可以转接在线客服。需要补充毛巾时，住客提交服务单，在手机上查看接单、回复与结案进度。
 
 [![平台客服接待工作台：英文来信、译文与回复预览](docs/review/platform/preview.png)](docs/review/README.md)
 
-**影片导航**　00:24 服务总览 · 00:35 客服工作台 · 01:47 电话与语音转接 · 02:42 住客服务案件 · 03:34 人员权限 · 03:57 操作记录 · 04:08 服务报表 · 04:43 明暗主题及双语问答 · 06:05 代码与部署 · 07:30 模型评测 · 08:16 产品短片
+**影片导航**　00:07 代码目录 · 00:17 前后端架构 · 00:39 双语问答与追问 · 01:04 部署与启动日志 · 01:34 项目管理 · 01:44 模型实测 · 02:15 题目验收 · 02:51 人工接待 · 03:13 语音转接 · 03:31 服务案件 · 03:53 权限与报表 · 04:32 产品短片
 
-[住客入口](https://ai-customer-service.timux.site/bagong.html) · [客服登录](https://ai-customer-service.timux.site/login?tenant=cs_bagong) · [平台操作与完整验收时间轴](docs/review/README.md)
+[住客入口](https://bagong-aics.timux.site/) · [客服登录](https://bagong-aics.timux.site/admin) · [平台操作与完整验收时间轴](docs/review/README.md)
 
 **体验范围。** 影片展示平台集成版，在线示范站的功能以站内入口为准。住宿政策为示例，服务单不直连酒店前台，也不会自动预订、扣费、批准延迟退房或安排车辆。
 
@@ -41,14 +41,14 @@
 | 一键转人工 | 两个页面实际收发，测试人员接取 | 登录坐席接取与回复 |
 | 双向翻译、语音 | 不调用 | 按平台配置和浏览器能力提供 |
 
-[住客在线示范](https://ai-customer-service.timux.site/bagong.html) · [双语知识库与浮窗](https://ai-customer-service.timux.site/bagong-widget-test.html) · [亮暗主题对比](docs/integration.md#亮色与暗色)
+[住客在线示范](https://bagong-aics.timux.site/) · [双语知识库与浮窗](https://ai-customer-service.timux.site/bagong-widget-test.html) · [亮暗主题对比](docs/integration.md#亮色与暗色)
 
 ## 工程审查与复现
 
 - **前端**：[住客页](demo/guest.js)与[单机演练页](demo/desk.js)分别通过 JSON 接口访问后端，手机端可切中英文与明暗主题。无需浏览器插件。
 - **后端**：[Node HTTP 服务](start.mjs)处理请求、同源校验和浏览器归属；[SQLite 数据层](backend/preview-store.mjs)用参数化查询和事务读写服务单、接待会话和消息。完整平台另用 React、Express、PostgreSQL 与 WebSocket。
 - **数据**：Node 在 `.local/bagong.sqlite` 自动建表；[容器](compose.yaml)使用独立的 `bagong-data` 卷，两种启动方式不共享数据。浏览器凭证有效期为 24 小时，清除凭证不删除历史工单。人工文字对话结束时删除该会话和消息。只用模拟资料，不提供证件上传。
-- **部署**：[Dockerfile](Dockerfile)以非特权账号启动，端口只映射至本机。不要把没有生产鉴权的单机演练页发布到公网。[独立在线示范地址](https://ai-customer-service.timux.site/bagong.html)为平台版本，更新节奏与本地版不同。
+- **部署**：[Dockerfile](Dockerfile)以非特权账号启动，端口只映射至本机。不要把没有生产鉴权的单机演练页发布到公网。[独立在线示范地址](https://bagong-aics.timux.site/)为平台版本，更新节奏与本地版不同。
 - **项目管理**：用 [Git 提交记录](https://github.com/BigheadIan/saig-32-aicustomer/commits/main/)跟踪独立变更；[Actions](https://github.com/BigheadIan/saig-32-aicustomer/actions)核验密钥、题库、服务单、SQLite 重开、评测与启动。住宿资料由[核对表](docs/hotel-review.csv)跟踪核定状态，未核定前按示例处理。
 - **复测**：核对 [20 道改写题](cases.json)预期主题及答案关键词；换问法另测。先用「人工客服」让两端互发文字，再确认同一单号重启后可查。不要把自动匹配率当成人工验收成绩。
 
