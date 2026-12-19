@@ -37,6 +37,12 @@
 
 [住客在线示范](https://ai-customer-service.timux.site/bagong.html) · [双语知识库与浮窗](https://ai-customer-service.timux.site/bagong-widget-test.html) · [亮暗主题对比](docs/integration.md#亮色与暗色)
 
+## 客服第一次值班
+
+[客服快速上手](docs/agent-guide.md) · [后台操作说明源码](admin/src/pages/BagongHelp.jsx)
+
+在平台左侧打开「操作说明」，可查看接待步骤、英文回复示例和交班提醒。本地客服台也有「两条毛巾」练习，展开即可跟做。
+
 ## 从提问到服务单
 
 九类入口：补充毛巾、用品借用、客房清洁、行李寄存、延迟退房、设施报修、叫车协助、投诉建议、客服留言。输入文字时可按关键词推荐表单；也可直接从「住客服务」选择。模型没有建单权限。
